@@ -1221,6 +1221,7 @@ serve(async (req) => {
             // Client en attente de signature : date du passage en client (vide une fois le contrat signé ou reçu en papier)
             attSig: p.attSig && String(p.statut) === "abo" ? String(p.attSig).slice(0, 30) : undefined,
             sigPapier: p.sigPapier ? String(p.sigPapier).slice(0, 30) : undefined,
+            sigRel: p.sigRel ? String(p.sigRel).slice(0, 30) : undefined, // dernière relance de signature par SMS
             // Contrat d'inscription envoyé par e-mail : quand, par qui, à quelle adresse
             contrat: p.contrat && typeof p.contrat === "object" && p.contrat.at ? { at: String(p.contrat.at).slice(0, 30), by: String(p.contrat.by || "").slice(0, 40), to: String(p.contrat.to || "").slice(0, 120), tok: String(p.contrat.tok || "").slice(0, 32), signe: String(p.contrat.signe || "").slice(0, 30), file: String(p.contrat.file || "").slice(0, 120), vu: String(p.contrat.vu || "").slice(0, 30) } : undefined,
             // Profil pour le coach : objectif, douleurs/santé, pratique, contraintes (140 car. chacun)
