@@ -26,7 +26,7 @@ import { RateLimited, refreshSummary, summaryOn } from "../_shared/summary.ts";
 import { getRow, putRow, rateLimit, readProspectsRow, revStr, safeEq, writeProspectsRow } from "../_shared/store.ts";
 import { boostJournal } from "../_shared/boostlog.ts";
 import { ROW_PUSH, rappelPush, sendPush } from "../_shared/push.ts";
-import { BUCKET, Contrat, PACK_LBL, b64, bicOk, buildPdf, decrypt, encrypt, fileName, ibanOk, ipHash, mailEnvoi, mailSigne, newToken, rowId, sendMail, skey, studioMail } from "../_shared/contrat.ts";
+import { BUCKET, Contrat, PACK_LBL, SITE, b64, bicOk, buildPdf, decrypt, encrypt, fileName, ibanOk, ipHash, mailEnvoi, mailSigne, newToken, rowId, sendMail, skey, studioMail } from "../_shared/contrat.ts";
 import { AIRCALL_STUDIO, aircallGet, aircallHeaders, aircallPost, callTs, matchAircallUser, telKey, transcriptText } from "../_shared/aircall.ts";
 
 const CORS = {
@@ -245,6 +245,8 @@ serve(async (req) => {
       if (adrIn.length < 8) return json({ error: "Adresse complète requise" }, 400);
       if (telIn.replace(/\D/g, "").length < 9) return json({ error: "Téléphone requis" }, 400);
       c.nom = nomIn; c.naiss = naissIn; c.adr = adrIn; c.tel = telIn;
+      const mailIn = String(body.email || "").trim().slice(0, 120);
+      if (!c.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mailIn)) c.email = mailIn; // lien envoyé par SMS : le client donne son adresse
       const iban = ibanOk(String(body.iban || "")), bic = body.bic ? bicOk(String(body.bic)) : "";
       if (!iban) return json({ error: "IBAN invalide · vérifiez la saisie" }, 400);
       if (bic === null) return json({ error: "BIC invalide · 8 ou 11 caractères" }, 400);
@@ -296,8 +298,10 @@ serve(async (req) => {
       // Copie e-mail avec IBAN masqué (l'original complet reste dans le coffre, consultable depuis la fiche)
       let mailPdf = pdf;
       try { mailPdf = await buildPdf(c, { pngBase64: png, iban, bic: bic || "", at, ipHash: ih, mask: true }); } catch (e) { console.warn("[contrat_sign] pdf masqué", e); mailPdf = new Uint8Array(0); }
-      const r = mailPdf.length ? await sendMail({ to: c.email, cc: sm ? [sm] : [], replyTo: sm || undefined, ...m, attachments: [{ filename: fileName(c.nom), base64: b64(mailPdf) }] }, c.studio) : { ok: false };
-      return json({ ok: true, signedAt: at, mailed: r.ok });
+      // Sans e-mail client : l'exemplaire part au studio seulement (le contrat est de toute façon dans Joseph)
+      const dest = c.email || sm;
+      const r = mailPdf.length && dest ? await sendMail({ to: dest, cc: sm && sm !== dest ? [sm] : [], replyTo: sm || undefined, ...m, attachments: [{ filename: fileName(c.nom), base64: b64(mailPdf) }] }, c.studio) : { ok: false };
+      return json({ ok: true, signedAt: at, mailed: r.ok && !!c.email });
     }
 
     // ── Limite d'essais : 8 échecs en 15 min depuis une même adresse → blocage 15 min ──
@@ -434,7 +438,10 @@ serve(async (req) => {
     if (action === "contrat_send") {
       const to = String(body.to || "").trim(), nom = String(body.nom || "").trim().slice(0, 80);
       const studio = canon(body.studio) || myStudio || "", who = String(body.rep || rep || "").trim().slice(0, 40);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || to.length > 120) return json({ error: "Adresse e-mail du client invalide" }, 400);
+      // Mode lien (2 déc. 2026) : le contrat est créé sans e-mail, le commercial envoie le lien par SMS ;
+      // l'e-mail du client est alors facultatif (demandé sur la page de signature s'il manque)
+      const linkOnly = body.nomail === true;
+      if ((!linkOnly || to) && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || to.length > 120)) return json({ error: "Adresse e-mail du client invalide" }, 400);
       if (!nom) return json({ error: "Nom du client requis" }, 400);
       if (!PACK_LBL[String(body.pack || "")]) return json({ error: "Abonnement requis" }, 400);
       // Identité complète obligatoire : elle est imprimée sur le contrat
@@ -449,19 +456,19 @@ serve(async (req) => {
       let pdf: Uint8Array;
       try { pdf = await buildPdf(c); } catch (e) { console.warn("[contrat_send] pdf", e); return json({ error: "Impossible de préparer le PDF" }, 502); }
       const m = mailEnvoi(c, who), sm = studioMail(studio);
-      const r = await sendMail({ to, cc: sm ? [sm] : [], replyTo: sm || undefined, ...m, attachments: [{ filename: fileName(nom), base64: b64(pdf) }] }, studio);
-      if (!r.ok) return json({ error: r.err || "Envoi impossible" }, 502);
+      const r = linkOnly ? { ok: true, how: "lien" } : await sendMail({ to, cc: sm ? [sm] : [], replyTo: sm || undefined, ...m, attachments: [{ filename: fileName(nom), base64: b64(pdf) }] }, studio);
+      if (!r.ok) return json({ error: (r as { err?: string }).err || "Envoi impossible" }, 502);
       await putRow(admin, rowId(c.token), c);
       // La fiche porte la trace de l'envoi côté serveur (pas seulement sur l'appareil qui a envoyé)
       try {
         await patchFiche(admin, c.pid, (p) => {
           if (p.contrat && p.contrat.signe) return false;
           p.contrat = { at: c.at, by: c.by, to: c.email, tok: c.token }; p.maj = c.at;
-          boostJournal(p, "email", c.at, "contrat d'inscription envoyé" + (c.by ? " · " + String(c.by).split(/\s+/)[0] : ""));
+          boostJournal(p, linkOnly ? "sms" : "email", c.at, (linkOnly ? "lien du contrat d'inscription créé" : "contrat d'inscription envoyé") + (c.by ? " · " + String(c.by).split(/\s+/)[0] : ""));
           return true;
         });
       } catch (e) { console.warn("[contrat_send] fiche", e); }
-      return json({ ok: true, token: c.token, how: r.how });
+      return json({ ok: true, token: c.token, how: r.how, link: SITE + "signer.html?t=" + c.token });
     }
     if (action === "contrat_file" || action === "contrat_iban") {
       const tok = String(body.token || "");
