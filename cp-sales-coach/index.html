@@ -4099,7 +4099,7 @@ function contratLineHTML(p){
   const sw=prSigWait(p)?`<div class="pr-packline" style="margin-top:-2px"><span class="pl-chip" style="color:${SIGW.c};border-color:#F5D9A8;background:#FFF8EB">✍️ En attente de signature${p.attSig?' depuis le '+esc(_trDate(p.attSig)):''}</span><small style="color:#5B6B8C">passe en « Client » dès le contrat signé en ligne · vente et prime comptées à ce moment</small><button class="pr-act" style="opacity:.8" onclick="sigDone('${p.id}')">Contrat papier reçu</button></div>`:'';
   if(c&&c.signe)return `<div class="pr-packline" style="margin-top:-2px"><span class="pl-chip" style="color:#1F7A55;border-color:#BFE0CF;background:#EEF8F2">✅ Contrat signé le ${esc(_trDate(c.signe))}</span><button class="pr-act" onclick="contratOpen('${p.id}')">📎 Voir le contrat</button>${mgr?`<button class="pr-act" onclick="contratIban('${p.id}')">🏦 IBAN</button>`:''}<button class="pr-act" style="opacity:.7" onclick="contratSheet('${p.id}')">Renvoyer</button></div>`;
   const rel=c&&!c.signe&&contratLink(p)?`<div class="pr-packline" style="margin-top:-2px"><button class="pr-act${sw?' main':''}" onclick="contratSms('${p.id}')">📱 Relancer par SMS</button><button class="pr-act" onclick="contratLinkCopy('${p.id}')">🔗 Copier le lien</button>${p.sigRel?`<small style="color:#5B6B8C">dernière relance le ${esc(_trDate(p.sigRel))}</small>`:''}</div>`:'';
-  return sw+rel+`<div class="pr-packline" style="margin-top:-2px"><button class="pr-act${sw&&!c?' main':''}" onclick="contratSheet('${p.id}')">📄 ${c?'Renvoyer le contrat':'Contrat d\'inscription'}</button>${c?`<small style="color:#5B6B8C">envoyé le ${esc(_trDate(c.at))}${c.by?' par '+esc(c.by):''}${c.to?' à '+esc(c.to):''} · ${c.vu?`<b style="color:#1F7A55">ouvert par le client le ${esc(_trDate(c.vu))}</b>`:'<b style="color:#B4710F">pas encore ouvert</b>'} · en attente de signature</small>`:'<small style="color:#8C95A8">pré-rempli, signé en ligne par le client</small>'}</div>`;
+  return sw+rel+`<div class="pr-packline" style="margin-top:-2px"><button class="pr-act${sw&&!c?' main':''}" onclick="contratSheet('${p.id}')">📄 ${c?'Renvoyer le contrat':'Contrat d\'inscription'}</button>${c?`<small style="color:#5B6B8C">${c.to?'envoyé':'lien créé'} le ${esc(_trDate(c.at))}${c.by?' par '+esc(c.by):''}${c.to?' à '+esc(c.to):' (à envoyer par SMS)'} · ${c.vu?`<b style="color:#1F7A55">ouvert par le client le ${esc(_trDate(c.vu))}</b>`:'<b style="color:#B4710F">pas encore ouvert</b>'} · en attente de signature</small>`:'<small style="color:#8C95A8">pré-rempli, signé en ligne par le client</small>'}</div>`;
 }
 // Petite fenêtre PDF (iPhone : pas d'ouverture d'onglet après une attente réseau) · aperçu + Ouvrir + Télécharger
 function contratViewer(titre,sub,url,dl,fname){
@@ -4168,21 +4168,26 @@ async function contratPdf(id,silent){
     if(!silent){const blob=new Blob([bytes],{type:'application/pdf'}),href=URL.createObjectURL(blob);contratViewer('Aperçu du contrat',v.nom,href,href,_contratFname(v.p));}
     return bytes;}catch(e){console.warn('[contrat]',e);toast('Impossible de préparer le PDF · '+(e.message||'réessayez'));return null;}
 }
-async function contratSend(id){
+async function contratSend(id,lien){
   const v=contratVals(id);if(!v)return;
   if(!v.nom){toast('Indiquez le nom du client');return;}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)){toast('Indiquez l\'e-mail du client');return;}
+  // Lien par SMS : e-mail facultatif (le client le donne en signant) ; s'il est saisi, il doit être valide
+  if((!lien||v.email)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)){toast(lien?'E-mail invalide · corrigez-le ou laissez-le vide':'Indiquez l\'e-mail du client');return;}
   if(!v.pack){toast('Choisissez l\'abonnement');return;}
   const miss=[['tel','le téléphone'],['montant','le montant mensuel']].find(([k])=>!(v[k]||'').trim());
   if(miss){toast('Indiquez '+miss[1]+' · obligatoire sur le contrat');document.getElementById('ct-'+miss[0])?.focus();return;}
   if(v.p.contrat&&v.p.contrat.signe&&!confirm('Ce contrat est déjà signé. Renvoyer un nouveau contrat à signer ?'))return;
-  if(v.p.contrat&&!v.p.contrat.signe&&!confirm('Un contrat a déjà été envoyé le '+_trDate(v.p.contrat.at)+'. Le renvoyer (nouveau lien) ?'))return;
-  const b=document.querySelector('#icPop .pr-act.main'),lbl='✉️ Envoyer à signer';if(b){b.disabled=true;b.textContent='Envoi…';}
-  try{const r=await syncCall('contrat_send',{pid:v.p.id,to:v.email,nom:v.nom,tel:v.tel,naiss:v.naiss,adr:v.adr,pack:v.pack,montant:v.montant,date:v.date,studio:v.p.studio||CFG.studio||'',rep:CFG.rep||''});
+  if(v.p.contrat&&!v.p.contrat.signe){
+    // Un lien existe déjà : en mode SMS, on propose de le réutiliser plutôt que d'en créer un nouveau
+    if(lien&&contratLink(v.p)&&!confirm('Un contrat attend déjà sa signature (créé le '+_trDate(v.p.contrat.at)+').\nOK = créer un nouveau lien avec ces informations\nAnnuler = renvoyer le lien actuel')){document.getElementById('icPop')?.remove();contratSms(id);return;}
+    if(!lien&&!confirm('Un contrat a déjà été envoyé le '+_trDate(v.p.contrat.at)+'. Le renvoyer (nouveau lien) ?'))return;}
+  const b=document.querySelector('#icPop .pr-act.main'),lbl='✉️ Envoyer à signer';if(b){b.disabled=true;b.textContent=lien?'Création du lien…':'Envoi…';}
+  try{const r=await syncCall('contrat_send',{nomail:!!lien,pid:v.p.id,to:v.email,nom:v.nom,tel:v.tel,naiss:v.naiss,adr:v.adr,pack:v.pack,montant:v.montant,date:v.date,studio:v.p.studio||CFG.studio||'',rep:CFG.rep||''});
     if(!r||!r.ok)throw new Error((r&&r.error)||'envoi refusé');
     _contratKeep(v);
-    v.p.contrat={at:new Date().toISOString(),by:(CFG.rep||'').split(' ')[0],to:v.email,tok:r.token||''};v.p.maj=new Date().toISOString();persistProspects();schedulePush();
-    document.getElementById('icPop')?.remove();toast('✉️ Contrat envoyé à '+v.email+' · signature en ligne');showProspects(true);
+    v.p.contrat={at:new Date().toISOString(),by:(CFG.rep||'').split(' ')[0],to:lien?(v.email||''):v.email,tok:r.token||'',...(lien?{lien:1}:{})};v.p.maj=new Date().toISOString();persistProspects();schedulePush();
+    document.getElementById('icPop')?.remove();showProspects(true);
+    if(lien){toast('🔗 Lien du contrat prêt · à envoyer par SMS');contratSms(id);}else toast('✉️ Contrat envoyé à '+v.email+' · signature en ligne');
   }catch(e){console.warn('[contrat send]',e);toast('Envoi impossible · '+(e.message||'réessayez'));if(b){b.disabled=false;b.textContent=lbl;}}
 }
 // Suivi de la formation (admin) : qui a fait quoi, avec quel score. Le serveur garde le MEILLEUR score par étape (pas le nombre d'essais).
@@ -5296,7 +5301,7 @@ function _b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g
 let _swReg=null;
 // ── Nouvelle version de l'app : vérifiée toutes les 5 min (empreinte ETag du serveur), bandeau « Mettre à jour »,
 // puis rechargement seul au prochain moment calme (retour sur l'app, ou 60 s sans geste), jamais pendant une saisie ni un appel en cours ──
-const APP_BUILD='2026-12-02 12:18'; // posé par stamp.sh à chaque publication, identique à version.json
+const APP_BUILD='2026-12-02 12:23'; // posé par stamp.sh à chaque publication, identique à version.json
 let _verNew=false,_verRemote='',_lastAct=Date.now();
 const _verLbl=b=>{const m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})$/);return m?(+m[3])+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+m[2]-1]+' · '+m[4]:String(b||'?');};
 // Version publiée : petit fichier lu sans cache (ne dépend plus de ce que l'app a vu au démarrage)
@@ -6261,10 +6266,16 @@ function smsRelance(id){
     </div>`);
 }
 // ── Relance de signature par SMS (demande de Paul, 2 déc. 2026) : le lien personnel du contrat, plus visible qu'un e-mail ──
-const contratLink=p=>p&&p.contrat&&/^[0-9a-f]{32}$/.test(String(p.contrat.tok||''))?'https://clubpilates.isseo-dev.com/cp-sales-coach/signer.html?t='+p.contrat.tok:'';
+// Lien court, propre dans un SMS (redirigé vers la page de signature par vercel.json)
+const contratLink=p=>p&&p.contrat&&/^[0-9a-f]{32}$/.test(String(p.contrat.tok||''))?'https://clubpilates.isseo-dev.com/c/'+p.contrat.tok:'';
 function contratSmsText(p){
   const pre=(p.nom||'').trim().split(/\s+/)[0]||'';const me=(CFG.rep||'').trim().split(/\s+/)[0];const stu=String(p.studio||CFG.studio||'');
-  return `Bonjour ${pre}, c'est ${me?me+' de ':''}Club Pilates ${stu} 😊 Votre contrat d'inscription vous attend : il se complète et se signe directement depuis votre téléphone, ici : ${contratLink(p)} · Je reste disponible si vous avez la moindre question. À très vite au studio !`;
+  return `Bonjour ${pre}, c'est ${me?me+' de ':''}Club Pilates ${stu} 😊
+
+Petit rappel : votre contrat d'inscription vous attend. Il se complète et se signe en ligne, directement depuis votre téléphone :
+${contratLink(p)}
+
+Je reste disponible pour toute question. À très vite au studio !`;
 }
 function contratLinkCopy(id){const p=PROSPECTS.find(x=>x.id===id);const l=contratLink(p);if(!l){toast('Envoyez d\'abord le contrat');return;}
   navigator.clipboard?.writeText(l).then(()=>toast('🔗 Lien du contrat copié')).catch(()=>prompt('Copiez le lien :',l));}
@@ -6272,14 +6283,14 @@ function contratSms(id){
   const p=PROSPECTS.find(x=>x.id===id);if(!p)return;if(!contratLink(p)){toast('Envoyez d\'abord le contrat');return;}
   const last=p.sigRel?' · dernière relance le '+_trDate(p.sigRel):'';
   icSheet(`<div class="glp-tag">✍️ Relance de signature</div><div class="glp-t">${esc(p.nom||'')}</div>
-    <div class="fv-meta">Contrat envoyé le ${esc(_trDate(p.contrat.at))}${p.contrat.vu?' · ouvert le '+esc(_trDate(p.contrat.vu)):' · pas encore ouvert'}${esc(last)}. Personnalisez si besoin, puis envoyez.</div>
-    <textarea id="sms-txt" rows="6" style="width:100%;box-sizing:border-box;margin-top:10px;border:1px solid var(--cream-line);border-radius:12px;padding:10px;font:inherit;font-size:13.5px;line-height:1.5">${esc(contratSmsText(p))}</textarea>
+    <div class="fv-meta">Contrat créé le ${esc(_trDate(p.contrat.at))}${p.contrat.vu?' · ouvert le '+esc(_trDate(p.contrat.vu)):' · pas encore ouvert'}${esc(last)}. Personnalisez si besoin, puis envoyez.</div>
+    <textarea id="sms-txt" rows="8" style="width:100%;box-sizing:border-box;margin-top:10px;border:1px solid var(--cream-line);border-radius:12px;padding:10px;font:inherit;font-size:13.5px;line-height:1.5">${esc(contratSmsText(p))}</textarea>
     <div class="pl-row" style="margin-top:10px;flex-wrap:wrap;gap:6px">
-      <a class="pr-act main" style="flex:0 0 auto;text-decoration:none" href="#" onclick="this.href='sms:${esc(p.tel)}?&body='+encodeURIComponent(document.getElementById('sms-txt').value)">📱 Ouvrir dans Messages</a>
-      <button class="pr-act" onclick="navigator.clipboard?.writeText(document.getElementById('sms-txt').value).then(()=>toast('SMS copié · à coller dans Allo ✓'))">📋 Copier le SMS</button>
+      <button class="pr-act main" style="flex:1 1 100%;white-space:nowrap;justify-content:center" onclick="navigator.clipboard?.writeText(document.getElementById('sms-txt').value).then(()=>toast('📋 Message copié · collez-le dans Allo'),()=>prompt('Copiez le message :',document.getElementById('sms-txt').value))">📋 Copier le message</button>
+      <a class="pr-act" style="flex:1;text-decoration:none;justify-content:center" href="#" onclick="this.href='sms:${esc(p.tel)}?&body='+encodeURIComponent(document.getElementById('sms-txt').value)">📱 Messages</a>
       <button class="pr-act" onclick="contratSmsSent('${p.id}')">✅ C'est envoyé</button>
     </div>
-    <div class="fv-meta" style="margin-top:8px">Astuce : envoyé depuis Allo (bouton « Copier le SMS »), le SMS est aussi tracé dans Boost.</div>`);
+    <div class="fv-meta" style="margin-top:8px">Copiez le message, collez-le dans une conversation SMS Allo avec ${esc((p.nom||'').trim().split(/\s+/)[0]||'le client')}, puis appuyez ici sur « C'est envoyé ». Envoyé depuis Allo, le SMS est aussi tracé dans Boost.</div>`);
 }
 async function contratSmsSent(id){
   const p=PROSPECTS.find(x=>x.id===id);if(!p)return;

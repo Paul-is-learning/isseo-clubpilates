@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Signer mon contrat · Club Pilates</title>
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="/cp-sales-coach/icons/icon-192.png">
 <style>
 :root{--deep:#2F4C8A;--dark:#1F2A44;--ink:#1F2A44;--muted:#6B7590;--line:#DCE1EA;--bg:#F6F4EF;--ok:#1F7A55;--err:#B5322A}
 *{box-sizing:border-box}
@@ -43,7 +43,7 @@ input:focus{outline:none;border-color:var(--deep)}
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><img src="logo-cp.webp" alt=""><div><b>Club Pilates</b><small id="studio">Contrat d'inscription</small></div></div>
+  <div class="head"><img src="/cp-sales-coach/logo-cp.webp" alt=""><div><b>Club Pilates</b><small id="studio">Contrat d'inscription</small></div></div>
   <div id="load" class="card">Chargement de votre contrat…</div>
 
   <div id="form" class="sec">
@@ -55,6 +55,7 @@ input:focus{outline:none;border-color:var(--deep)}
       <div class="lbl">Date de naissance</div><input type="date" id="naiss" class="dt">
       <div class="lbl">Adresse postale</div><input type="text" id="adr" autocomplete="street-address" placeholder="N°, rue, code postal, ville" maxlength="120">
       <div class="lbl">Téléphone</div><input type="text" id="tel" inputmode="tel" autocomplete="tel" maxlength="20">
+      <div id="mailBox" style="display:none"><div class="lbl">E-mail <small>· pour recevoir votre exemplaire signé</small></div><input type="email" id="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="vous@exemple.fr"></div>
       <div id="infos"></div>
       <p class="hint">Ces informations figureront sur votre contrat. Pour changer l'e-mail ou l'abonnement, répondez à l'e-mail reçu : le studio corrige et vous renvoie le lien.</p></div>
 
@@ -126,7 +127,8 @@ input:focus{outline:none;border-color:var(--deep)}
 </div>
 <script>
 var SYNC='https://wfqtpcujujqxgfsgbpvp.supabase.co/functions/v1/coach-sync';
-var T=new URLSearchParams(location.search).get('t')||'';
+// Jeton du contrat : lien court /c/<jeton> (SMS de relance) ou ?t=<jeton> (e-mail)
+var T=new URLSearchParams(location.search).get('t')||((location.pathname.match(/\/c\/([0-9a-f]{32})\/?$/)||[])[1])||'';
 var C=null;
 // Société exploitante de chaque studio (registre du commerce), clé = nom du studio
 var LEGAL={'La Garenne-Colombes':'COBE LGC, EURL au capital de 100 €, siège 10 rue William Shakespeare, 78280 Guyancourt, SIREN 108 756 263, RCS Versailles, TVA FR86108756263, représentée par sa gérante Caroline Coquel'};
@@ -136,12 +138,14 @@ function frd(d){return /^\d{4}-\d{2}-\d{2}$/.test(d||'')?d.slice(8)+'/'+d.slice(
 function show(id){['load','form','done'].forEach(function(k){$(k).style.display=k===id?'block':'none';});}
 async function call(body){var r=await fetch(SYNC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var d=await r.json().catch(function(){return {};});if(!r.ok)throw new Error(d.error||'Service indisponible');return d;}
 async function load(){
-  if(!/^[0-9a-f]{32}$/.test(T)){$('load').textContent='Ce lien est invalide. Reprenez-le depuis l\'e-mail reçu du studio.';return;}
+  if(!/^[0-9a-f]{32}$/.test(T)){$('load').textContent='Ce lien est invalide. Reprenez-le depuis le message reçu du studio.';return;}
   try{var d=await call({action:'contrat_get',t:T});C=d.contrat;}catch(e){$('load').textContent=e.message==='Service indisponible'?'Le service est momentanément indisponible. Réessayez dans quelques minutes.':e.message;return;}
   $('studio').textContent='Club Pilates '+C.studio;if(LEGAL[C.studio])$('legal').textContent=LEGAL[C.studio];
   if(C.status==='signe'){$('doneT').textContent='Contrat déjà signé';$('doneP').textContent='Signé le '+new Date(C.signedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'. Votre exemplaire vous a été envoyé par e-mail.';show('done');return;}
   $('nom').value=C.nom||'';$('naiss').value=C.naiss||'';$('adr').value=C.adr||'';$('tel').value=C.tel||'';
-  var rows=[['E-mail',C.email],['Abonnement',C.pack],['Montant mensuel',C.montant],['Date du contrat',frd(C.date)]];
+  // Lien envoyé par SMS, sans e-mail : le client indique son adresse pour recevoir son exemplaire
+  if(!C.email)$('mailBox').style.display='block';
+  var rows=[].concat(C.email?[['E-mail',C.email]]:[],[['Abonnement',C.pack],['Montant mensuel',C.montant],['Date du contrat',frd(C.date)]]);
   $('infos').innerHTML='<div style="height:10px"></div>'+rows.map(function(r){return '<div class="row"><span>'+r[0]+'</span><b>'+(r[1]?esc(r[1]):'<i style="color:#AAB4C8;font-weight:400">non renseigné</i>')+'</b></div>';}).join('');
   show('form');initPad();
 }
@@ -164,13 +168,15 @@ async function sign(){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(naiss))return fail('Indiquez votre date de naissance.');
   if(adr.length<8)return fail('Indiquez votre adresse complète (rue, code postal, ville).');
   if(tel.replace(/\D/g,'').length<9)return fail('Indiquez votre numéro de téléphone.');
+  var email=C.email?'':$('email').value.trim();
+  if(!C.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail('Indiquez votre adresse e-mail : votre exemplaire signé vous y sera envoyé.');
   if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban))return fail('Vérifiez votre IBAN : il commence par FR76 pour un compte français et compte 27 caractères.');
   if(!ibanMod97(iban))return fail('Cet IBAN ne passe pas le contrôle bancaire : un chiffre est probablement erroné. Recopiez-le depuis votre RIB.');
   if(!$('accept').checked)return fail('Merci de cocher l\'acceptation des conditions générales de vente.');
   if($('lu').value.trim().toLowerCase().replace(/\s+/g,' ')!=='lu et approuvé')return fail('Écrivez exactement « Lu et approuvé ».');
   if(strokes<8)return fail('Signez dans le cadre avec le doigt.');
   var b=$('go');b.disabled=true;b.textContent='Signature en cours…';$('msg').className='msg';
-  try{var d=await call({action:'contrat_sign',t:T,iban:iban,nom:nom,naiss:naiss,adr:adr,tel:tel,accept:true,lu:$('lu').value,sig:cv.toDataURL('image/png')});
+  try{var d=await call({action:'contrat_sign',t:T,iban:iban,nom:nom,naiss:naiss,adr:adr,tel:tel,email:email,accept:true,lu:$('lu').value,sig:cv.toDataURL('image/png')});
     $('doneT').textContent='Merci, votre contrat est signé !';$('doneP').textContent=(d.mailed?'Votre exemplaire signé vient de vous être envoyé par e-mail. ':'Votre contrat est enregistré ; le studio vous enverra votre exemplaire. ')+'À très vite chez Club Pilates '+C.studio+' !';show('done');window.scrollTo(0,0);
   }catch(e){fail(e.message||'Signature impossible, réessayez.');b.disabled=false;b.textContent='Signer mon contrat ✓';}
 }

@@ -2,5 +2,11 @@
   "framework": null,
   "buildCommand": null,
   "installCommand": null,
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "rewrites": [
+    {
+      "source": "/c/:t",
+      "destination": "/cp-sales-coach/signer.html"
+    }
+  ]
 }
