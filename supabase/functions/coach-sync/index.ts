@@ -231,7 +231,7 @@ serve(async (req) => {
             // Fiche sans trace du contrat (copie écrasée par un autre appareil) : on la rétablit au passage
             await patchFiche(admin, c.pid, (p) => {
               if ((p.contrat && p.contrat.signe) || (p.contrat && p.contrat.tok === tok && p.contrat.vu)) return false;
-              p.contrat = { at: c.at, by: c.by, to: c.email, tok, vu }; p.maj = vu; return true;
+              p.contrat = { ...(p.contrat && p.contrat.tok === tok ? p.contrat : {}), at: c.at, by: c.by, to: c.email, tok, vu }; p.maj = vu; return true;
             });
           } catch (e) { console.warn("[contrat_get] vu", e); }
         }
@@ -463,7 +463,7 @@ serve(async (req) => {
       try {
         await patchFiche(admin, c.pid, (p) => {
           if (p.contrat && p.contrat.signe) return false;
-          p.contrat = { at: c.at, by: c.by, to: c.email, tok: c.token }; p.maj = c.at;
+          p.contrat = { at: c.at, by: c.by, to: c.email, tok: c.token, pack: c.pack, offre: String(body.offre || "").slice(0, 10), montant: c.montant, date: c.date }; p.maj = c.at;
           boostJournal(p, linkOnly ? "sms" : "email", c.at, (linkOnly ? "lien du contrat d'inscription créé" : "contrat d'inscription envoyé") + (c.by ? " · " + String(c.by).split(/\s+/)[0] : ""));
           return true;
         });
@@ -1230,7 +1230,7 @@ serve(async (req) => {
             sigPapier: p.sigPapier ? String(p.sigPapier).slice(0, 30) : undefined,
             sigRel: p.sigRel ? String(p.sigRel).slice(0, 30) : undefined, // dernière relance de signature par SMS
             // Contrat d'inscription envoyé par e-mail : quand, par qui, à quelle adresse
-            contrat: p.contrat && typeof p.contrat === "object" && p.contrat.at ? { at: String(p.contrat.at).slice(0, 30), by: String(p.contrat.by || "").slice(0, 40), to: String(p.contrat.to || "").slice(0, 120), tok: String(p.contrat.tok || "").slice(0, 32), signe: String(p.contrat.signe || "").slice(0, 30), file: String(p.contrat.file || "").slice(0, 120), vu: String(p.contrat.vu || "").slice(0, 30) } : undefined,
+            contrat: p.contrat && typeof p.contrat === "object" && p.contrat.at ? { at: String(p.contrat.at).slice(0, 30), by: String(p.contrat.by || "").slice(0, 40), to: String(p.contrat.to || "").slice(0, 120), tok: String(p.contrat.tok || "").slice(0, 32), signe: String(p.contrat.signe || "").slice(0, 30), file: String(p.contrat.file || "").slice(0, 120), vu: String(p.contrat.vu || "").slice(0, 30), pack: String(p.contrat.pack || "").slice(0, 2), offre: String(p.contrat.offre || "").slice(0, 10), montant: String(p.contrat.montant || "").slice(0, 80), date: String(p.contrat.date || "").slice(0, 10) } : undefined,
             // Profil pour le coach : objectif, douleurs/santé, pratique, contraintes (140 car. chacun)
             prof: ["obj", "doul", "prat", "contr"].reduce((o: Record<string, string>, k) => { o[k] = String((p.prof || {})[k] || "").slice(0, 140); return o; }, {}),
             // Résumés IA des appels (plateforme Allo) : {ts, txt}, 20 max, 5000 car.
