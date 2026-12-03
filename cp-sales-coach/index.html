@@ -872,6 +872,12 @@ a.menu-item{text-decoration:none;color:inherit}
 .cs-step{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-weight:800;font-size:13px;color:var(--cp-dark)}.cs-n{width:20px;height:20px;border-radius:50%;background:var(--cp-deep);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .cs-btns.row{flex-direction:row;margin-top:0}.cs-btns.row .cs-b{flex:1;text-align:center;padding:11px 6px;font-size:13px}.cs-b.vm:hover{background:#FFF6E5}
 .cs-chips{display:flex;flex-wrap:wrap;gap:6px}.cs-c{border:1.5px solid #dce1ea;background:#fff;border-radius:99px;padding:7px 11px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--cp-dark)}.cs-c.on{border-color:var(--cp-deep);background:var(--cp-deep);color:#fff}
+.pr-card.mj-done{opacity:.55;filter:grayscale(.85);background:#F6F7F9}.pr-card.mj-done:hover{opacity:.8}
+.pl-donebadge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#1F7A55;background:#EAF6F0;border:1px solid #BFE0CF;border-radius:99px;padding:6px 12px;white-space:normal}
+.pl-cbtn.mj-note{background:#223354;color:#fff;border-color:#223354;font-weight:800;padding:8px 14px;box-shadow:0 4px 12px -4px rgba(34,51,84,.45)}
+.nc-steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.nc-go.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.nc-n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#223354;color:#fff;font-size:11px;font-weight:800}.nc-n:empty{display:none}.nc-go.ghost .nc-n{background:#fff;color:#223354}
+.mj-how b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#223354;color:#fff;font-size:10.5px;margin-right:4px}
 .mj-help{margin:0 0 10px;padding:13px 15px;border-radius:16px;background:linear-gradient(150deg,#EAF6F0,#F4FBF7);border:1.5px solid #BFE0CF}
 .mj-hh{font-weight:800;font-size:14px;color:#1F5E3F}.mj-hs{font-size:12px;color:#4A6B5A;margin:3px 0 9px}
 .mj-hb{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;margin-top:6px;padding:8px 10px;border-radius:12px;border:1px solid #CFE6D9;background:#fff;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
@@ -5254,10 +5260,11 @@ function prToClose(p){if(!prOpen(p)||p.bmember||prOuv(p))return false;const t=_l
 // Résultat validé aujourd'hui, et rien de nouveau depuis
 function prDueAgain(p){if(!p.clos||!p.rappel||p.rappel!==todayStr()||!p.rappelH)return false;const r=rdvAt(p);return !!r&&r.getTime()>Date.parse(p.clos)&&Date.now()>=r.getTime()-10*60000;}
 function prDoneToday(p){return !!p.clos&&_isToday(p.clos)&&!prToClose(p)&&!prDueAgain(p);}
-const MG=[['📝','À clôturer','Appels du jour sans résultat validé · à saisir avant de continuer'],['⏰','À l\'heure','Rappels et séances d\'essai convenus avec une heure · les leads les plus récents en haut · après les leads frais'],['🆕','Leads frais','Jamais appelés · les plus récents en haut, à rappeler dans les minutes'],['🔁','Relances du jour','Les leads les plus récents en haut, les plus anciens en bas, avec le créneau suggéré'],['🤖','Séquences Boost','Rappels automatiques, personne ne les a décidés · les leads les plus récents en haut'],['✅','Fait aujourd\'hui','Résultat validé · la fiche reviendra à sa prochaine échéance']];
+const MG=[['📝','À clôturer','Appels du jour sans résultat validé · à saisir avant de continuer'],['⏰','À l\'heure','Rappels et séances d\'essai convenus avec une heure · les leads les plus récents en haut · après les leads frais'],['🆕','Leads frais','Jamais appelés · les plus récents en haut, à rappeler dans les minutes'],['🔁','Relances du jour','Les leads les plus récents en haut, les plus anciens en bas, avec le créneau suggéré'],['🤖','Séquences Boost','Rappels automatiques, personne ne les a décidés · les leads les plus récents en haut'],['✅','Notés aujourd\'hui','Appel noté et suite posée · la fiche reviendra à sa prochaine échéance']];
 // Groupe de Ma journée (0 à 5) : « quoi maintenant »
+let _JUSTDONE={}; // fiches notées pendant la session : gardent leur place dans Ma journée, grisées
 function mineGroup(p){
-  if(prDoneToday(p))return 5;
+  if(prDoneToday(p))return _JUSTDONE[p.id]!==undefined?_JUSTDONE[p.id]:5;
   if(prToClose(p))return 0;
   const r=prPrio(p).r,c=prCalls(p);
   if(r===1||r===2){if(p.statut==='essai'||p.rappelH||p.bnok||new Date().getHours()>=11)return 1;return 3;} // promesse sans heure : rejoint ⏰ en fin de matinée
@@ -5275,12 +5282,12 @@ function _mineTie(a,b,g){
 const MG_RANK=[0,2,1,3,4,5]; // ordre d'affichage : à clôturer, leads frais (à rappeler dans les minutes), à l'heure, relances, Boost, fait
 function mineCmp(a,b){const ga=mineGroup(a),gb=mineGroup(b);return MG_RANK[ga]-MG_RANK[gb]||_mineTie(a,b,ga);}
 // Fiches de Ma journée : appels à clôturer, faits du jour, leads frais, tri du jour d'aujourd'hui
-function mineHas(p){if(prBooked(p)&&!prToClose(p))return false;if(prToClose(p)||prDoneToday(p))return true;const sg=prSeg(p);return sg==='new'||(sg==='rappels'&&_prioDay(p)===todayStr());}
+function mineHas(p){if(prDoneToday(p))return true;if(prBooked(p)&&!prToClose(p))return false;if(prToClose(p)||prDoneToday(p))return true;const sg=prSeg(p);return sg==='new'||(sg==='rappels'&&_prioDay(p)===todayStr());}
 function mineList(){return PSC().filter(p=>mineHas(p)&&(!prOwnF||(prCharge(p)||'·')===prOwnF));}
 function mineCount(){return mineList().filter(p=>!prDoneToday(p)).length;}
 function mineListHTML(sorted,card){
   let out='',g=-1,openG=false;const close=()=>{if(openG)out+='</div></details>';openG=false;};
-  sorted.forEach(p=>{const mg=mineGroup(p);if(mg!==g){close();g=mg;const n=sorted.filter(x=>mineGroup(x)===mg).length;const fold=_PFOLD['m'+mg]===undefined?mg===5:_PFOLD['m'+mg];
+  sorted.forEach(p=>{const mg=mineGroup(p);if(mg!==g){close();g=mg;const n=sorted.filter(x=>mineGroup(x)===mg&&(mg===5||!prDoneToday(x))).length;const fold=_PFOLD['m'+mg]===undefined?false:_PFOLD['m'+mg];
     out+=`<details class="pr-grp mg${mg}"${fold?'':' open'} ontoggle="prFold('m${mg}',this.open)"><summary><span class="pr-grp-i">${ici(MG_IC[mg],18)}</span><b>${MG[mg][1]}</b><span class="pr-grp-n">${n}</span><small>${MG[mg][2]}</small></summary><div class="pr-list">`;openG=true;}
     out+=card(p);});
   close();return out;
@@ -5296,6 +5303,16 @@ function chainNext(){
   setTimeout(()=>{const c=document.querySelector('.pr-card.open');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});},80);
   toast('➡️ Suivant : '+(first.nom||'Prospect'));
 }
+function doneSuite(p){
+  if(p.statut==='perdu')return '❌ Perdu';
+  if(p.statut==='abo')return prSigWait(p)?'✍️ En attente de signature':'⭐ Client';
+  if(p.statut==='essai'||p.icBook){const ss=p.icBook&&(IC.sessions||[]).find(z=>z.id===p.icBook);return '🎟 Séance d\'essai'+(ss?' · '+icLabel(ss):p.rappel?' · '+frDate(p.rappel)+(p.rappelH?' '+p.rappelH:''):'');}
+  if(prOuv(p))return '🏗 À rappeler à l\'ouverture';
+  if(p.icWait||p.matInt)return '⏳ Intro Class à planifier';
+  if(p.rappel)return '📅 Rappel '+frDate(p.rappel)+(p.rappelH?' à '+p.rappelH:'');
+  return 'suite posée';
+}
+function _noteMode(p){return prToClose(p)?(p.rappel&&!prAutoNew(p)?'rappel':'new'):prSeg(p)==='new'?'new':p.rappel&&!prAutoNew(p)?'rappel':'new';}
 function _leftMsg(){try{const n=mineCount(),o=prOwnF&&prOwnF!==canonName(_me())&&prOwnF!=='·'?prOwnF:'';return n?(o?' · il reste '+n+' fiche'+(n>1?'s':'')+' à '+o:' · il vous reste '+n+' fiche'+(n>1?'s':'')):(o?' · 🎉 journée de '+o+' bouclée':' · 🎉 journée bouclée');}catch(e){return '';}}
 function chainAfter(){if(chainOn()&&prSort==='mine'&&!document.querySelector('.pr-search input:focus'))setTimeout(()=>{if(!document.getElementById('icPop'))chainNext();},500);}
 // ── Bilan hebdo personnel : 7 derniers jours, comparé à la médiane des collègues du studio · un point fort, un point à travailler ──
@@ -5341,13 +5358,13 @@ function nextCallHTML(sorted){
     <div class="nc-pb mj-pb"><i style="width:${pct}%"></i></div>
     <div class="mj-sub"><b>${done}</b> traitée${done>1?'s':''} sur ${tot} aujourd'hui${chips?' · reste :':''}</div>
     ${chips?`<div class="mj-cs">${chips}</div>`:''}
-    <div class="mj-how"><span>1 · Appelez</span><span>2 · Clôturez : résultat, suite, note</span><span>3 · La fiche sort de la liste et revient à sa date</span></div>
+    <div class="mj-how"><span><b>1</b> Appelez</span><span><b>2</b> Notez l'appel : résultat, suite, note</span><span><b>3</b> La fiche se grise ✓ · passez à la suivante</span></div>
     ${teamH}
   </div>`+helpH+helping;
   const prog=head+`<div class="nc-top">${dayGoalHTML()}<button class="nc-chain${chainOn()?' on':''}" onclick="chainToggle()" title="${chainOn()?'Mode enchaînement actif : après chaque clôture, la fiche suivante s\'ouvre et la fiche s\'affiche en version courte':'Après chaque clôture d\'appel, passer automatiquement à la fiche suivante'}">⏩ Enchaîner${chainOn()?' ✓':''}</button>${pushBtnHTML()}</div>`+weekBilanHTML();
   if(!first)return prog+`<div class="nc-bar done">🎉 File vide pour aujourd'hui · tout est fait ou en attente d'un rappel futur</div>`;
   const g=mineGroup(first),why=prPrio(first).why.replace(/^\S+\s/,'');
-  return prog+`<div class="nc-bar"><div class="nc-l"><b>${ici(MG_IC[g],16)} ${esc(first.nom||'Prospect')}</b><span>${g===0?'Résultat de l\'appel à valider':esc(_noEmo(why))}</span></div><button class="nc-go" onclick="prOpenId='${first.id}';showProspects(true);${g===0?`contactSheet('${first.id}','${first.rappel?'rappel':'new'}')`:''}">${g===0?ici('check',14)+' Clôturer':ici('phone',14)+' Appel suivant'}</button></div>`;
+  return prog+`<div class="nc-bar"><div class="nc-l" onclick="prOpenId='${first.id}';showProspects(true)" style="cursor:pointer"><b>${ici(MG_IC[g],16)} ${esc(first.nom||'Prospect')}</b><span>${g===0?'Appel passé · notez le résultat':esc(_noEmo(why))}</span></div><div class="nc-steps">${g===0||first.noCall||!first.tel?'':`<button class="nc-go ghost" onclick="prOpenId='${first.id}';showProspects(true);callMenu('${first.id}')"><span class="nc-n">1</span>${ici('phone',14)} Appeler</button>`}<button class="nc-go" onclick="prOpenId='${first.id}';showProspects(true);contactSheet('${first.id}','${_noteMode(first)}')"><span class="nc-n">${g===0||first.noCall||!first.tel?'':'2'}</span>${ici('clipboard',14)} Noter l'appel</button></div></div>`;
 }
 // (Désactivé le 3 nov. 2026 à la demande de Paul : la fenêtre ne s'ouvre jamais seule.) Ancien mécanisme :
 // après un appel sortant passé par la ligne (Allo, Aircall), la fenêtre « Décroché / Non décroché » s'ouvrait
@@ -5405,7 +5422,7 @@ function _b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g
 let _swReg=null;
 // ── Nouvelle version de l'app : vérifiée toutes les 5 min (empreinte ETag du serveur), bandeau « Mettre à jour »,
 // puis rechargement seul au prochain moment calme (retour sur l'app, ou 60 s sans geste), jamais pendant une saisie ni un appel en cours ──
-const APP_BUILD='2026-12-04 00:28'; // posé par stamp.sh à chaque publication, identique à version.json
+const APP_BUILD='2026-12-04 00:39'; // posé par stamp.sh à chaque publication, identique à version.json
 let _verNew=false,_verRemote='',_lastAct=Date.now();
 const _verLbl=b=>{const m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})$/);return m?(+m[3])+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+m[2]-1]+' · '+m[4]:String(b||'?');};
 // Version publiée : petit fichier lu sans cache (ne dépend plus de ce que l'app a vu au démarrage)
@@ -5882,6 +5899,7 @@ async function csDone(id){
   if(k==='ok'&&x!=='perdu'&&txt.length<3){if(err)err.textContent='Écrivez une note, une ligne suffit';document.getElementById('cs-txt')?.focus();return;}
   if(x==='perdu'&&!_CS.w){if(err)err.textContent='Choisissez la raison de la perte';return;}
   const lw=_CS.w||'';
+  if(prSort==='mine'&&mineHas(p)&&!prDoneToday(p))_JUSTDONE[id]=mineGroup(p);
   const me=_me(),now=new Date().toISOString(),ok=k==='ok';
   const resLbl=ok?'✅ Joint':k==='vm'?'📨 Messagerie':'📵 Sans réponse';
   // L'appel lui-même : noté à la main s'il n'a pas déjà été rangé par la ligne (Allo, Aircall)
@@ -6093,12 +6111,15 @@ function showProspects(keepScroll){
     const bl=p.bid?(BOOST_ST[p.bst]||p.bst||''):'';
     const flags=[p.bmember?'<span class="pl-flag ok">🏅 Adhérent</span>':'',prOuv(p)?'<span class="pl-flag warn">🏗 À rappeler à l\'ouverture</span>':'',p.bid&&bl&&({a_traiter:'rappeler',contacte:'rappeler',rdv_planifie:'rappeler',rdv_nok:'rappeler',rdv_venu:'venu',client:'abo',perdu:'perdu'}[p.bst]||'')!==p.statut&&!(p.statut==='essai'&&p.bst==='rdv_planifie')?`<span class="pl-flag">Boost : ${esc(bl)}</span>`:'',p.bq&&[p.bq.statut,p.bq.rappel,p.bq.rappelH].join('|')!==p.bqs?'<span class="pl-flag warn">⏳ envoi Boost</span>':p.bqe?'<span class="pl-flag bad">⚠️ Boost</span>':''].join('');
     const oc=prOnCall(p);
-    return `<div class="pr-card pl${isDue?' due':''}${hot?' rdv-hot':''}${open?' open':''}${oc?' oncall':''}" style="--stc:${pi.c}">
+    const mj=prSort==='mine'&&!srch&&!clientView,mjDone=mj&&prDoneToday(p);
+    const nextCol=mjDone?`<span class="pl-donebadge">${ici('check',12)} Appel noté · ${esc(doneSuite(p))}</span>`
+      :mj&&!prOuv(p)?`${when}<button class="pl-cbtn mj-note" onclick="event.stopPropagation();contactSheet('${p.id}','${_noteMode(p)}')" title="Résultat, suite, note · la fiche se grise et vous passez à la suivante">${ici('clipboard',13)} Noter l'appel${prCalls(p).n&&!prToClose(p)?' · '+prCalls(p).n+' essai'+(prCalls(p).n>1?'s':''):''}</button>`:'';
+    return `<div class="pr-card pl${mjDone?' mj-done':''}${isDue?' due':''}${hot?' rdv-hot':''}${open?' open':''}${oc?' oncall':''}" style="--stc:${pi.c}">
       <div class="pl-line" onclick="togglePr('${p.id}')">
         <div class="pl-ava" style="background:color-mix(in srgb,${pi.c} 14%,#fff);color:${pi.c}">${esc(prInitials(p.nom))}</div>
         <div class="pl-who"><b>${esc(p.nom)}</b><span>${ownPill(p)}${prTransf(p)?` <span class="pl-trb" title="Fiche reprise de ${esc(prTransf(p).from)} · relire l'historique avant d'appeler">👋 reprise de ${esc(prTransf(p).from)}</span>`:""}${sub?" "+sub:""}</span></div>
         <div class="pl-st">${oc?`<span class="pl-oncall"><i>📞</i> Appel en cours · ${esc(oc.by||'?')} · ${_ocSince(oc)}</span>`:''}<span class="pl-chip" style="color:${pi.c};border-color:color-mix(in srgb,${pi.c} 45%,#fff);background:color-mix(in srgb,${pi.c} 6%,#fff)">${ici(prATraiter(p)?'phone':PIPE_IC[p.statut]||'phone',13)} ${stLabel(p)}${p.statut==='abo'&&p.pack?' · '+packShort(+p.pack):''}${p.statut==='unit'&&unitShort(p.unit)?' · '+unitShort(p.unit):''}</span>${flags}</div>
-        <div class="pl-next">${prOuv(p)?`<span class="pl-when muted">🏗 Le ${new Date(p.ouverture.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}${p.ouverture.by?' · '+esc(p.ouverture.by):''}${studioOpening(p)?' · ouverture '+esc(studioOpening(p)):''}</span><button class="pl-cbtn" onclick="event.stopPropagation();ouvOff('${p.id}')" title="Retirer de « À rappeler à l'ouverture »">↩ Remettre dans les rappels</button>`
+        <div class="pl-next">${nextCol?nextCol:prOuv(p)?`<span class="pl-when muted">🏗 Le ${new Date(p.ouverture.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}${p.ouverture.by?' · '+esc(p.ouverture.by):''}${studioOpening(p)?' · ouverture '+esc(studioOpening(p)):''}</span><button class="pl-cbtn" onclick="event.stopPropagation();ouvOff('${p.id}')" title="Retirer de « À rappeler à l'ouverture »">↩ Remettre dans les rappels</button>`
           :prToClose(p)?`${when}<button class="pl-cbtn clos" onclick="event.stopPropagation();contactSheet('${p.id}','${p.rappel&&!prAutoNew(p)?'rappel':'new'}')" title="Valider le résultat de l'appel : joint ou non, suite, note">${ici('check',12)} Clôturer l'appel</button>`
           :prSeg(p)==='new'?`${when}<button class="pl-cbtn${prCalls(p).n?' tried':''}" onclick="event.stopPropagation();contactSheet('${p.id}','new')" title="Noter l'appel : décroché ou non décroché">${ici('clipboard',12)} ${prCalls(p).n?'Noter · '+prCalls(p).n+' essai'+(prCalls(p).n>1?'s':''):'Noter l\'appel'}</button>`
           :p.statut==='rappeler'&&p.rappel&&prOpen(p)&&!prAutoNew(p)?`${when}<button class="pl-cbtn rap" onclick="event.stopPropagation();contactSheet('${p.id}','rappel')" title="Clôturer le rappel : joint ou non, suite, note">${ici('check',12)} Clôturer le rappel</button>`
