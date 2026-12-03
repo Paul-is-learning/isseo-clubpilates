@@ -872,26 +872,11 @@ a.menu-item{text-decoration:none;color:inherit}
 .cs-step{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-weight:800;font-size:13px;color:var(--cp-dark)}.cs-n{width:20px;height:20px;border-radius:50%;background:var(--cp-deep);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .cs-btns.row{flex-direction:row;margin-top:0}.cs-btns.row .cs-b{flex:1;text-align:center;padding:11px 6px;font-size:13px}.cs-b.vm:hover{background:#FFF6E5}
 .cs-chips{display:flex;flex-wrap:wrap;gap:6px}.cs-c{border:1.5px solid #dce1ea;background:#fff;border-radius:99px;padding:7px 11px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--cp-dark)}.cs-c.on{border-color:var(--cp-deep);background:var(--cp-deep);color:#fff}
-.mj-hero{margin:4px 0 14px;padding:18px 20px;border-radius:20px;background:#fff;border:2.5px solid #223354;box-shadow:0 18px 40px -16px rgba(34,51,84,.45);animation:pfin .35s cubic-bezier(.22,1.2,.35,1) both}
-.mj-hero.toclose{border-color:#C2410C}
-.mjh-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.mjh-n{background:#223354;color:#fff;font-weight:800;font-size:12.5px;border-radius:99px;padding:5px 12px}.mj-hero.toclose .mjh-n{background:#C2410C}
-.mjh-g{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#2A3E5F;background:#EEF3FB;border-radius:99px;padding:5px 11px}.mjh-own{margin-left:auto}
-.mjh-id{display:flex;align-items:center;gap:14px;margin:14px 0 8px}.mjh-ava{width:58px;height:58px;font-size:20px;flex:0 0 auto}
-.mjh-who{display:flex;flex-direction:column;gap:2px;min-width:0}.mjh-who b{font-size:26px;line-height:1.15;color:var(--ink);font-weight:800}
-.mjh-tel{font-size:19px;font-weight:700;color:#223354;text-decoration:none;font-variant-numeric:tabular-nums}
-.mjh-why{font-size:14px;color:#3B4660;line-height:1.45;margin-top:4px}
-.mjh-todo{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF8E6;border:1px solid #F3DDA4;font-size:14px;line-height:1.45;color:#5A4410}
-.mjh-sit{margin-top:8px;font-size:13px;line-height:1.5;color:#5B6478;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.mjh-facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}.mjh-facts span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#5B6478;background:#F3F6FA;border-radius:99px;padding:4px 10px}
-.mjh-btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.mjh-b{flex:1 1 200px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:14px;padding:15px 16px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;border:2px solid #223354}
-.mjh-b.call{background:#fff;color:#223354}.mjh-b.note{background:#223354;color:#fff;box-shadow:0 8px 18px -8px rgba(34,51,84,.6)}
-.mj-hero.toclose .mjh-b.note{background:#C2410C;border-color:#C2410C}
-.mjh-s{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:800;background:#223354;color:#fff}.mjh-b.note .mjh-s{background:#fff;color:#223354}.mj-hero.toclose .mjh-b.note .mjh-s{color:#C2410C}
-.mjh-hint{font-size:12px;color:#8C95A8;margin-top:9px;text-align:center}
-.mjh-more{display:block;margin:10px auto 0;border:0;background:none;color:#2F6FE0;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-.mjh-full{margin-top:10px}.mjh-full .pr-card{box-shadow:none;border:1px solid #E3E9F2;margin:0}.mjh-full .pl-line{display:none}.mjh-full .pl-detail{border-top:0}
+.prw .pr-card.pl.mj-now,.pr-card.mj-now{border-color:#E6B45C;animation:mjNow 2.2s ease-in-out infinite}
+.pr-card.mj-now::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,232,170,.6) 50%,transparent 58%) no-repeat;background-size:260% 100%;animation:mjShine 3.2s ease-in-out infinite}
+@keyframes mjNow{0%,100%{box-shadow:0 0 0 2px #E6B45C,0 0 14px 1px rgba(230,180,92,.35)}50%{box-shadow:0 0 0 3px #E6B45C,0 0 30px 7px rgba(230,180,92,.7)}}
+@keyframes mjShine{0%,55%{background-position:130% 0}100%{background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){.prw .pr-card.pl.mj-now,.pr-card.mj-now{animation:none;box-shadow:0 0 0 3px #E6B45C,0 0 22px 4px rgba(230,180,92,.5)}.pr-card.mj-now::after{display:none}}
 .pr-card.mj-done{opacity:.55;filter:grayscale(.85);background:#F6F7F9}.pr-card.mj-done:hover{opacity:.8}
 .pl-donebadge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#1F7A55;background:#EAF6F0;border:1px solid #BFE0CF;border-radius:99px;padding:6px 12px;white-space:normal}
 .pl-cbtn.mj-note{background:#223354;color:#fff;border-color:#223354;font-weight:800;padding:8px 14px;box-shadow:0 4px 12px -4px rgba(34,51,84,.45)}
@@ -913,7 +898,7 @@ a.menu-item{text-decoration:none;color:inherit}
 .mj-how{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;padding-top:9px;border-top:1px dashed #E3E9F2;font-size:11.5px;color:#8C95A8;font-weight:600}
 .mj-team{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:10px}
 .mj-tm{display:flex;align-items:center;gap:8px;border:1px solid #E3E9F2;background:#FBFCFE;border-radius:10px;padding:6px 9px;cursor:pointer;font:inherit}.mj-tm.on{border-color:#223354;background:#F1F4FA}
-@media(max-width:640px){.mj-hero{padding:14px 13px}.mjh-who b{font-size:22px}.mjh-tel{font-size:17px}.mjh-ava{width:46px;height:46px;font-size:16px}.mjh-id{margin:10px 0 6px;gap:11px}.mjh-btns{flex-wrap:nowrap;gap:8px;margin-top:12px}.mjh-b{flex:1 1 0;min-width:0;padding:14px 6px;font-size:14.5px;gap:6px;white-space:nowrap}.mjh-s{width:21px;height:21px;font-size:12px}.mj-team{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.mj-tm{flex-wrap:wrap;gap:3px 4px;padding:5px 7px}.mj-tm .mj-tn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}.mj-tm .mj-tb{order:3;flex:1 1 100%}}
+@media(max-width:640px){.mj-team{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.mj-tm{flex-wrap:wrap;gap:3px 4px;padding:5px 7px}.mj-tm .mj-tn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}.mj-tm .mj-tb{order:3;flex:1 1 100%}}
 .mj-tn{font-weight:800;font-size:12.5px;min-width:56px;text-align:left}.mj-tb{flex:1;height:6px;border-radius:99px;background:#EFEAE0;overflow:hidden}.mj-tb i{display:block;height:100%;border-radius:99px;transition:width .4s}.mj-tv{font-size:11.5px;font-weight:700;color:#5B6478}
 .pl-trb{display:inline-flex;align-items:center;font-size:11px;font-weight:700;color:#8A5A00;background:#FFF3D6;border:1px solid #F3DDA4;border-radius:99px;padding:1px 7px;margin-left:4px}
 .pl-transf{margin:6px 0;padding:9px 12px;border-radius:12px;background:#FFF8E6;border:1px solid #F3DDA4;color:#6B4E0F;font-size:12.5px;line-height:1.45}
@@ -5315,15 +5300,16 @@ function mineCmp(a,b){const ga=mineGroup(a),gb=mineGroup(b);return MG_RANK[ga]-M
 function mineHas(p){if(prDoneToday(p))return true;if(prBooked(p)&&!prToClose(p))return false;if(prToClose(p)||prDoneToday(p))return true;const sg=prSeg(p);return sg==='new'||(sg==='rappels'&&_prioDay(p)===todayStr());}
 function mineList(){return PSC().filter(p=>mineHas(p)&&(!prOwnF||(prCharge(p)||'·')===prOwnF));}
 function mineCount(){return mineList().filter(p=>!prDoneToday(p)).length;}
-function mineListHTML(sorted,card,skipId){
+function mineListHTML(sorted,card){
   let out='',g=-1,openG=false;const close=()=>{if(openG)out+='</div></details>';openG=false;};
-  if(skipId)sorted=sorted.filter(p=>p.id!==skipId); // la fiche en zoom est au-dessus, pas répétée ici
+  _MJNOW=mineHeroId(sorted); // la première fiche à traiter s'illumine dans la liste
   sorted.forEach(p=>{const mg=mineGroup(p);if(mg!==g){close();g=mg;const n=sorted.filter(x=>mineGroup(x)===mg&&!prDoneToday(x)).length;const fold=_PFOLD['m'+mg]===undefined?false:_PFOLD['m'+mg];
     out+=`<details class="pr-grp mg${mg}"${fold?'':' open'} ontoggle="prFold('m${mg}',this.open)"><summary><span class="pr-grp-i">${ici(MG_IC[mg],18)}</span><b>${MG[mg][1]}</b><span class="pr-grp-n">${n}</span><small>${MG[mg][2]}</small></summary><div class="pr-list">`;openG=true;}
     out+=card(p);});
   close();return out;
 }
-// Fiche en zoom de Ma journée : la première à traiter
+// Fiche à appeler maintenant dans Ma journée : la première à traiter, elle s'illumine
+let _MJNOW='';
 function mineHeroId(sorted){const f=sorted.find(p=>!prDoneToday(p));return f?f.id:'';}
 // ── Mode enchaînement : après la clôture, la fiche suivante de Ma journée s'ouvre toute seule (fiche en version courte) ──
 let _fullId=null,_EVS=null,_evsAsked=false;
@@ -5332,7 +5318,7 @@ function chainToggle(){try{localStorage.setItem('cpcoach_chain',chainOn()?'0':'1
 function chainNext(){
   const L=PSC().filter(mineHas).filter(p=>!prDoneToday(p)&&(!prOwnF||(prCharge(p)||'·')===prOwnF)).sort(mineCmp),first=L[0];
   prOpenId=null;_fullId=null;showProspects(true);
-  setTimeout(()=>{const c=document.querySelector('.mj-hero')||document.querySelector('.mj-head');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});},80);
+  setTimeout(()=>{const c=document.querySelector('.pr-card.mj-now')||document.querySelector('.mj-head');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},80);
   if(!first)toast('🎉 File vide pour aujourd\'hui');
 }
 function doneSuite(p){
@@ -5393,39 +5379,10 @@ function nextCallHTML(sorted,card){
     ${teamH}
   </div>`+helpH+helping;
   if(!first)return head+`<div class="nc-bar done">🎉 File vide pour aujourd'hui · tout est noté ou en attente d'un rappel futur</div>`;
-  return head+mineHeroHTML(first,done+1,tot,card);
+  return head;
 }
 // Pied de Ma journée : objectif d'appels du jour, alertes, bilan de la semaine (sous la liste, pour ne pas couper le déroulé)
 function mineFootHTML(){return `<div class="nc-top" style="margin-top:14px">${dayGoalHTML()}${pushBtnHTML()}</div>`+weekBilanHTML();}
-// ── Fiche en zoom : l'appel à passer maintenant, en grand · une fois notée, elle se grise et reprend sa place dans la liste ──
-function mineHeroHTML(p,num,tot,card){
-  const g=mineGroup(p),pi=prSigWait(p)?SIGW:(PIPE[p.statut]||PIPE.rappeler),c=prCalls(p);
-  const why=_noEmo(prPrio(p).why.replace(/^\S+\s/,'')),todo=sumTodo(p).replace(/^À faire\s*:\s*/i,''),sit=sumLine(p);
-  const arr=new Date(prArrival(p)),arrT=isNaN(arr)?'':(p.bentry?'Arrivé':'Créé')+' le '+arr.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+arr.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-  const num2=p.tel?String(p.tel).replace(/(\d{2})(?=\d)/g,'$1 '):'',canCall=!!p.tel&&!p.noCall,open=prOpenId===p.id,oc=prOnCall(p);
-  const last=c.n?prLastContact(p):'';
-  const facts=[c.n?`<span>${ici('phone',13)} ${c.n} essai${c.n>1?'s':''}${c.ok?' · déjà joint':' · jamais joint'}${last?' · dernier contact '+esc(_relDay(last)):''}</span>`:`<span>${ici('sprout',13)} Jamais appelé</span>`,
-    p.rappel?`<span>${ici('calendar',13)} Rappel ${esc(frDate(p.rappel))}${p.rappelH?' à '+esc(p.rappelH):''}</span>`:'',
-    arrT?`<span>${srcLogo(p.src)||''}${esc(arrT)}</span>`:''].filter(Boolean).join('');
-  return `<div class="mj-hero${g===0?' toclose':''}" style="--stc:${pi.c}">
-    <div class="mjh-top"><span class="mjh-n">Appel ${num} sur ${tot}</span><span class="mjh-g">${ici(MG_IC[g],13)} ${esc(g===0?'Appel passé · à noter':MG[g][1])}</span><span class="mjh-own">${ownPill(p)}</span></div>
-    <div class="mjh-id"><div class="pl-ava mjh-ava" style="background:color-mix(in srgb,${pi.c} 14%,#fff);color:${pi.c}">${esc(prInitials(p.nom))}</div>
-      <div class="mjh-who"><b>${esc(p.nom||'Prospect')}</b>${canCall?`<a class="mjh-tel" href="${telHref(p.tel)}">${esc(num2)}</a>`:p.noCall?'<span class="mjh-tel" style="color:#B4300F">📵 ne pas appeler</span>':'<span class="mjh-tel" style="color:#B4710F">⚠️ numéro manquant</span>'}</div></div>
-    ${oc?`<div class="mjh-why"><b>📞 Appel en cours</b> · ${esc(oc.by||'?')} · ${_ocSince(oc)}</div>`:''}
-    <div class="mjh-why">${esc(why)}</div>
-    ${todo?`<div class="mjh-todo">${ici('clipboard',14)}<span><b>À faire :</b> ${esc(todo)}</span></div>`:''}
-    ${sit?`<div class="mjh-sit">${esc(sit)}</div>`:''}
-    ${transfHTML(p)}
-    <div class="mjh-facts">${facts}</div>
-    <div class="mjh-btns">
-      ${g===0||!canCall?'':`<button class="mjh-b call" onclick="callMenu('${p.id}')"><span class="mjh-s">1</span>${ici('phone',17)} Appeler</button>`}
-      <button class="mjh-b note" onclick="contactSheet('${p.id}','${_noteMode(p)}')"><span class="mjh-s">${g===0||!canCall?'✓':'2'}</span>${ici('clipboard',17)} Noter l'appel</button>
-    </div>
-    <div class="mjh-hint">${g===0?'L\'appel est passé : notez le résultat, la suite et un mot.':'Appelez, puis notez l\'appel : résultat, suite, note.'} La fiche se grise et la suivante prend sa place ici.</div>
-    <button class="mjh-more" onclick="_fullId='${p.id}';togglePr('${p.id}')">${open?'↑ Refermer la fiche':'📄 Voir toute la fiche (historique, résumés, notes)'}</button>
-    ${open?`<div class="mjh-full">${card(p)}</div>`:''}
-  </div>`;
-}
 // (Désactivé le 3 nov. 2026 à la demande de Paul : la fenêtre ne s'ouvre jamais seule.) Ancien mécanisme :
 // après un appel sortant passé par la ligne (Allo, Aircall), la fenêtre « Décroché / Non décroché » s'ouvrait
 // d'elle-même sur la bonne fiche, le bon bouton présélectionné. Une fois par appel, appels de moins de 20 min.
@@ -5482,7 +5439,7 @@ function _b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g
 let _swReg=null;
 // ── Nouvelle version de l'app : vérifiée toutes les 5 min (empreinte ETag du serveur), bandeau « Mettre à jour »,
 // puis rechargement seul au prochain moment calme (retour sur l'app, ou 60 s sans geste), jamais pendant une saisie ni un appel en cours ──
-const APP_BUILD='2026-12-04 00:51'; // posé par stamp.sh à chaque publication, identique à version.json
+const APP_BUILD='2026-12-04 00:57'; // posé par stamp.sh à chaque publication, identique à version.json
 let _verNew=false,_verRemote='',_lastAct=Date.now();
 const _verLbl=b=>{const m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})$/);return m?(+m[3])+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+m[2]-1]+' · '+m[4]:String(b||'?');};
 // Version publiée : petit fichier lu sans cache (ne dépend plus de ce que l'app a vu au démarrage)
@@ -6171,10 +6128,10 @@ function showProspects(keepScroll){
     const bl=p.bid?(BOOST_ST[p.bst]||p.bst||''):'';
     const flags=[p.bmember?'<span class="pl-flag ok">🏅 Adhérent</span>':'',prOuv(p)?'<span class="pl-flag warn">🏗 À rappeler à l\'ouverture</span>':'',p.bid&&bl&&({a_traiter:'rappeler',contacte:'rappeler',rdv_planifie:'rappeler',rdv_nok:'rappeler',rdv_venu:'venu',client:'abo',perdu:'perdu'}[p.bst]||'')!==p.statut&&!(p.statut==='essai'&&p.bst==='rdv_planifie')?`<span class="pl-flag">Boost : ${esc(bl)}</span>`:'',p.bq&&[p.bq.statut,p.bq.rappel,p.bq.rappelH].join('|')!==p.bqs?'<span class="pl-flag warn">⏳ envoi Boost</span>':p.bqe?'<span class="pl-flag bad">⚠️ Boost</span>':''].join('');
     const oc=prOnCall(p);
-    const mj=prSort==='mine'&&!srch&&!clientView,mjDone=mj&&prDoneToday(p);
+    const mj=prSort==='mine'&&!srch&&!clientView,mjDone=mj&&prDoneToday(p),mjNow=mj&&!mjDone&&p.id===_MJNOW;
     const nextCol=mjDone?`<span class="pl-donebadge">${ici('check',12)} Appel noté · ${esc(doneSuite(p))}</span>`
       :mj&&!prOuv(p)?`${when}<button class="pl-cbtn mj-note" onclick="event.stopPropagation();contactSheet('${p.id}','${_noteMode(p)}')" title="Résultat, suite, note · la fiche se grise et vous passez à la suivante">${ici('clipboard',13)} Noter l'appel${prCalls(p).n&&!prToClose(p)?' · '+prCalls(p).n+' essai'+(prCalls(p).n>1?'s':''):''}</button>`:'';
-    return `<div class="pr-card pl${mjDone?' mj-done':''}${isDue?' due':''}${hot?' rdv-hot':''}${open?' open':''}${oc?' oncall':''}" style="--stc:${pi.c}">
+    return `<div class="pr-card pl${mjDone?' mj-done':''}${mjNow?' mj-now':''}${isDue?' due':''}${hot?' rdv-hot':''}${open?' open':''}${oc?' oncall':''}" style="--stc:${pi.c}">
       <div class="pl-line" onclick="togglePr('${p.id}')">
         <div class="pl-ava" style="background:color-mix(in srgb,${pi.c} 14%,#fff);color:${pi.c}">${esc(prInitials(p.nom))}</div>
         <div class="pl-who"><b>${esc(p.nom)}</b><span>${ownPill(p)}${prTransf(p)?` <span class="pl-trb" title="Fiche reprise de ${esc(prTransf(p).from)} · relire l'historique avant d'appeler">👋 reprise de ${esc(prTransf(p).from)}</span>`:""}${sub?" "+sub:""}</span></div>
@@ -6286,7 +6243,7 @@ ${p.statut!=='abo'&&p.rappel?`            <div class="pl-lbl">Appel programmé</
     ${!srch&&!clientView&&prSort==='retrav'?retFilterHTML():''}
     ${!srch&&!clientView&&(prSort==='rappels'||prSort==='mine')?(()=>{const L=prSort==='mine'?PSC().filter(mineHas):PSC().filter(p=>prSeg(p)==='rappels');const m={};L.forEach(p=>{const n=prCharge(p)||'·';m[n]=(m[n]||0)+1;});const ks=Object.keys(m).sort((a,b)=>a==='·'?1:b==='·'?-1:m[b]-m[a]);
       return `<div class="pr-ownf"><span class="pr-ownf-l">${ici('user',14)} En charge :</span><button class="pr-ownb${!prOwnF?' on':''}" onclick="setOwnF('')">Tous <b>${L.length}</b></button>${ks.map(n=>{const c=n==='·'?'#8C95A8':ownColor(n);return `<button class="pr-ownb${prOwnF===n?' on':''}" style="--oc:${c}" onclick="setOwnF('${n.replace(/'/g,"\\'")}')">${n==='·'?'À attribuer':esc(n)} <b>${m[n]}</b></button>`;}).join('')}</div>`;})():''}
-    ${srch?(sorted.length?`<div class="pr-list">${sorted.map(card).join('')}</div>`:`<div class="pr-empty">Aucune fiche ne mentionne « ${esc(prQueryRaw.trim())} ».<br><small>La recherche couvre le nom, l'email, les notes, les notes Boost, la situation, la fiche découverte et les résumés d'appels.</small></div>`):!clientView&&prSort==='trash'?trashHTML():!clientView&&prSort==='agenda'?agendaHTML():!clientView&&prSort==='team'?teamRoadmapHTML():!clientView&&prSort==='journal'?callJournalHTML(null,list.filter(p=>!prFilter||p.statut===prFilter)):sorted.length?(prSort==='mine'&&!clientView?mineListHTML(sorted,card,mineHeroId(sorted)):prSort==='rappels'&&!clientView?prioListHTML(sorted,card):`<div class="pr-list">${sorted.map(card).join('')}</div>`):`<div class="pr-empty">${PSC().length?'Aucune fiche ne correspond à ce filtre.':'📇 Aucune fiche pour l\'instant.<br><small>À la fin de chaque appel, enregistrez le prospect depuis l\'écran « Récap de l\'appel ».</small>'}</div>`}
+    ${srch?(sorted.length?`<div class="pr-list">${sorted.map(card).join('')}</div>`:`<div class="pr-empty">Aucune fiche ne mentionne « ${esc(prQueryRaw.trim())} ».<br><small>La recherche couvre le nom, l'email, les notes, les notes Boost, la situation, la fiche découverte et les résumés d'appels.</small></div>`):!clientView&&prSort==='trash'?trashHTML():!clientView&&prSort==='agenda'?agendaHTML():!clientView&&prSort==='team'?teamRoadmapHTML():!clientView&&prSort==='journal'?callJournalHTML(null,list.filter(p=>!prFilter||p.statut===prFilter)):sorted.length?(prSort==='mine'&&!clientView?mineListHTML(sorted,card):prSort==='rappels'&&!clientView?prioListHTML(sorted,card):`<div class="pr-list">${sorted.map(card).join('')}</div>`):`<div class="pr-empty">${PSC().length?'Aucune fiche ne correspond à ce filtre.':'📇 Aucune fiche pour l\'instant.<br><small>À la fin de chaque appel, enregistrez le prospect depuis l\'écran « Récap de l\'appel ».</small>'}</div>`}
     ${!srch&&!clientView&&prSort==='mine'?mineFootHTML():''}
     <details class="pr-howto"><summary>💡 Comment ça marche ?</summary>
       <div class="pr-howto-b">
