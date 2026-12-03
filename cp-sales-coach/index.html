@@ -4117,12 +4117,11 @@ function contratMontant(){const pk=+(document.querySelector('.ct-pack.on')||{dat
   // Pack 4 fondateur : pas de remise, 1 séance offerte par mois pendant 3 mois (wording de Paul, 12 nov. 2026)
   m.value=of==='fond'&&pk===1?`${packShort(pk)} · ${eur} €/mois + 1 séance offerte/mois (pendant 3 mois)`:of==='fond'&&fo!=null?`${packShort(pk)} · Membre Fondateur (-${pct}% à vie) · ${eur} €/mois`:`${packShort(pk)} · ${eur} €/mois`;m.placeholder='';}
 function contratLineHTML(p){
-  if(p.bmember||!(p.statut==='abo'||p.statut==='venu'||p.statut==='essai'))return '';
   const c=p.contrat,mgr=COACH_ROLE==='admin'||IS_MGR;
   const sw=prSigWait(p)?`<div class="pr-packline" style="margin-top:-2px"><span class="pl-chip" style="color:${SIGW.c};border-color:#F5D9A8;background:#FFF8EB">✍️ En attente de signature${p.attSig?' depuis le '+esc(_trDate(p.attSig)):''}</span><small style="color:#5B6B8C">passe en « Client » dès le contrat signé en ligne · vente et prime comptées à ce moment</small><button class="pr-act" style="opacity:.8" onclick="sigDone('${p.id}')">Contrat papier reçu</button></div>`:'';
-  if(c&&c.signe)return `<div class="pr-packline" style="margin-top:-2px"><span class="pl-chip" style="color:#1F7A55;border-color:#BFE0CF;background:#EEF8F2">✅ Contrat signé le ${esc(_trDate(c.signe))}</span><button class="pr-act" onclick="contratOpen('${p.id}')">📎 Voir le contrat</button>${mgr?`<button class="pr-act" onclick="contratIban('${p.id}')">🏦 IBAN</button>`:''}<button class="pr-act" style="opacity:.7" onclick="contratSheet('${p.id}')">Renvoyer</button></div>`;
+  if(c&&c.signe)return `<div class="pr-packline" style="margin-top:-2px"><span class="pl-chip" style="color:#1F7A55;border-color:#BFE0CF;background:#EEF8F2">✅ Contrat signé le ${esc(_trDate(c.signe))}</span><button class="pr-act" onclick="contratOpen('${p.id}')">📎 Voir le contrat</button>${mgr?`<button class="pr-act" onclick="contratIban('${p.id}')">🏦 IBAN</button>`:''}<button class="pr-act" style="opacity:.7" onclick="contratSheet('${p.id}')">✏️ Éditer · PDF</button></div>`;
   const rel=c&&!c.signe&&contratLink(p)?`<div class="pr-packline" style="margin-top:-2px"><button class="pr-act${sw?' main':''}" onclick="contratSms('${p.id}')">📱 Relancer par SMS</button><button class="pr-act" onclick="contratLinkCopy('${p.id}')">🔗 Copier le lien</button>${p.sigRel?`<small style="color:#5B6B8C">dernière relance le ${esc(_trDate(p.sigRel))}</small>`:''}</div>`:'';
-  return sw+rel+`<div class="pr-packline" style="margin-top:-2px"><button class="pr-act${sw&&!c?' main':''}" onclick="contratSheet('${p.id}')">📄 ${c?'Renvoyer le contrat':'Contrat d\'inscription'}</button>${c?`<small style="color:#5B6B8C">${c.to?'envoyé':'lien créé'} le ${esc(_trDate(c.at))}${c.by?' par '+esc(c.by):''}${c.to?' à '+esc(c.to):' (à envoyer par SMS)'} · ${c.vu?`<b style="color:#1F7A55">ouvert par le client le ${esc(_trDate(c.vu))}</b>`:'<b style="color:#B4710F">pas encore ouvert</b>'} · en attente de signature</small>`:'<small style="color:#8C95A8">pré-rempli, signé en ligne par le client</small>'}</div>`;
+  return sw+rel+`<div class="pr-packline" style="margin-top:-2px"><button class="pr-act${sw&&!c?' main':''}" onclick="contratSheet('${p.id}')">📄 ${c?'Éditer · renvoyer':'Contrat d\'inscription'}</button>${c?`<small style="color:#5B6B8C">${c.to?'envoyé':'lien créé'} le ${esc(_trDate(c.at))}${c.by?' par '+esc(c.by):''}${c.to?' à '+esc(c.to):' (à envoyer par SMS)'} · ${c.vu?`<b style="color:#1F7A55">ouvert par le client le ${esc(_trDate(c.vu))}</b>`:'<b style="color:#B4710F">pas encore ouvert</b>'} · en attente de signature</small>`:'<small style="color:#8C95A8">éditer, télécharger en PDF ou envoyer à signer en ligne</small>'}</div>`;
 }
 // Petite fenêtre PDF (iPhone : pas d'ouverture d'onglet après une attente réseau) · aperçu + Ouvrir + Télécharger
 function contratViewer(titre,sub,url,dl,fname){
@@ -4150,18 +4149,20 @@ async function contratIban(id){const p=PROSPECTS.find(x=>x.id===id);if(!p||!p.co
   }catch(e){toast(e.message==='Réservé aux managers'?'Réservé aux managers':'IBAN indisponible · '+(e.message||''));}}
 function _cFmt(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return '';const [y,m,j]=d.split('-');return j+'/'+m+'/'+y;}
 function contratVals(id){const p=PROSPECTS.find(x=>x.id===id);if(!p)return null;const g=i=>((document.getElementById(i)||{}).value||'').trim();
-  return {p,nom:g('ct-nom'),naiss:g('ct-naiss'),adr:g('ct-adr'),tel:g('ct-tel'),email:g('ct-email'),pack:(document.querySelector('.ct-pack.on')||{dataset:{}}).dataset.k||'',montant:g('ct-montant'),date:g('ct-date')};}
+  return {p,nom:g('ct-nom'),naiss:g('ct-naiss'),adr:g('ct-adr'),tel:g('ct-tel'),email:g('ct-email'),pack:(document.querySelector('.ct-pack.on')||{dataset:{}}).dataset.k||'',offre:(document.querySelector('.ct-offre.on')||{dataset:{}}).dataset.k||'',montant:g('ct-montant'),date:g('ct-date')};}
 function contratSheet(id){
   const p=PROSPECTS.find(x=>x.id===id);if(!p)return;
-  const pk=String(p.pack||'');
+  const c=p.contrat||{},pk=String(c.pack||p.pack||''),of=c.offre&&CT_OFFRES[c.offre]?c.offre:'fond';
+  const dt=/^\d{4}-\d{2}-\d{2}$/.test(c.date||'')&&!c.signe?c.date:todayStr();
   icSheet(`<div class="glp-tag">${ici('calendar',12)} Contrat d'inscription</div>
     <div class="glp-t">${esc(p.nom||'Prospect')}</div>
-    <div class="pl-hint" style="display:block;margin:4px 0 0">Le client recevra un e-mail avec le PDF et un lien : il y complète lui-même sa date de naissance, son adresse, son IBAN, puis signe depuis son téléphone.</div>
+    <div class="pl-hint" style="display:block;margin:4px 0 0">Tout est modifiable. « Télécharger le PDF » sort le contrat tel quel (à imprimer ou à faire signer au studio). « Envoyer à signer » l'envoie par e-mail : le client complète ce qui manque, son IBAN, et signe depuis son téléphone.${c.signe?' <b>Ce contrat est déjà signé</b> : le PDF signé reste disponible via « Voir le contrat ».':''}</div>
     <div class="ics-lbl">Nom et prénom</div><input id="ct-nom" class="ics-in" maxlength="80" value="${esc(p.nom||'')}"/>
     <div class="ics-row">
-      <div style="flex:1"><div class="ics-lbl">Date du contrat</div><input type="date" id="ct-date" class="ics-in" value="${todayStr()}"/></div>
+      <div style="flex:1"><div class="ics-lbl">Date du contrat</div><input type="date" id="ct-date" class="ics-in" value="${dt}"/></div>
+      <div style="flex:1"><div class="ics-lbl">Date de naissance <small>· facultatif</small></div><input type="date" id="ct-naiss" class="ics-in" value="${/^\d{4}-\d{2}-\d{2}$/.test(p.naiss||'')?p.naiss:''}"/></div>
     </div>
-    <input type="hidden" id="ct-naiss" value="${esc(p.naiss||'')}"/><input type="hidden" id="ct-adr" value="${esc(p.adr||'')}"/>
+    <div class="ics-lbl">Adresse <small>· facultatif</small></div><input id="ct-adr" class="ics-in" maxlength="120" value="${esc(p.adr||'')}"/>
     <div class="ics-row">
       <div style="flex:1"><div class="ics-lbl">Téléphone</div><input id="ct-tel" class="ics-in" inputmode="tel" value="${esc(p.tel||'')}"/></div>
       <div style="flex:1.4"><div class="ics-lbl">E-mail <small>· destinataire du contrat</small></div><input id="ct-email" type="email" class="ics-in" value="${esc(p.email||'')}"/></div>
@@ -4169,13 +4170,14 @@ function contratSheet(id){
     <div class="ics-lbl">Abonnement mensuel</div>
     <div class="ag-types">${[['1','Pack 4 classes'],['2','Pack 8 classes'],['3','Classes illimitées']].map(([k,l])=>`<button class="ics-chip ct-pack${pk===k?' on':''}" data-k="${k}" onclick="document.querySelectorAll('.ct-pack').forEach(c=>c.classList.toggle('on',c===this));contratMontant()">${l}</button>`).join('')}</div>
     <div class="ics-lbl">Offre</div>
-    <div class="ag-types">${Object.keys(CT_OFFRES).map(k=>`<button class="ics-chip ct-offre${k==='fond'?' on':''}" data-k="${k}" onclick="document.querySelectorAll('.ct-offre').forEach(c=>c.classList.toggle('on',c===this));contratMontant()">${CT_OFFRES[k]}</button>`).join('')}</div>
+    <div class="ag-types">${Object.keys(CT_OFFRES).map(k=>`<button class="ics-chip ct-offre${k===of?' on':''}" data-k="${k}" onclick="document.querySelectorAll('.ct-offre').forEach(c=>c.classList.toggle('on',c===this));contratMontant()">${CT_OFFRES[k]}</button>`).join('')}</div>
     <div class="ics-lbl">Montant du prélèvement mensuel <small>· rempli selon le pack et l'offre, modifiable</small></div><input id="ct-montant" class="ics-in" maxlength="80" value=""/>
     <div class="fv-btns" style="flex-wrap:wrap;margin-top:14px">
-      <button class="pr-act" onclick="contratPdf('${p.id}',false)">👁 Voir le PDF</button>
+      <button class="pr-act" onclick="contratPdf('${p.id}',false)">⬇️ Télécharger le PDF</button>
       <button class="pr-act main" style="flex:1" onclick="contratSend('${p.id}')">✉️ Envoyer à signer</button>
     </div>`);
   contratMontant();
+  if(c.montant){const m=document.getElementById('ct-montant');if(m)m.value=c.montant;}
 }
 function _contratKeep(v){const p=v.p;let ch=false;
   ['naiss','adr'].forEach(k=>{if(v[k]&&v[k]!==p[k]){p[k]=v[k];ch=true;}});
@@ -4205,10 +4207,10 @@ async function contratSend(id,lien){
     if(lien&&contratLink(v.p)&&!confirm('Un contrat attend déjà sa signature (créé le '+_trDate(v.p.contrat.at)+').\nOK = créer un nouveau lien avec ces informations\nAnnuler = renvoyer le lien actuel')){document.getElementById('icPop')?.remove();contratSms(id);return;}
     if(!lien&&!confirm('Un contrat a déjà été envoyé le '+_trDate(v.p.contrat.at)+'. Le renvoyer (nouveau lien) ?'))return;}
   const b=document.querySelector('#icPop .pr-act.main'),lbl='✉️ Envoyer à signer';if(b){b.disabled=true;b.textContent=lien?'Création du lien…':'Envoi…';}
-  try{const r=await syncCall('contrat_send',{nomail:!!lien,pid:v.p.id,to:v.email,nom:v.nom,tel:v.tel,naiss:v.naiss,adr:v.adr,pack:v.pack,montant:v.montant,date:v.date,studio:v.p.studio||CFG.studio||'',rep:CFG.rep||''});
+  try{const r=await syncCall('contrat_send',{nomail:!!lien,pid:v.p.id,to:v.email,nom:v.nom,tel:v.tel,naiss:v.naiss,adr:v.adr,pack:v.pack,offre:v.offre,montant:v.montant,date:v.date,studio:v.p.studio||CFG.studio||'',rep:CFG.rep||''});
     if(!r||!r.ok)throw new Error((r&&r.error)||'envoi refusé');
     _contratKeep(v);
-    v.p.contrat={at:new Date().toISOString(),by:(CFG.rep||'').split(' ')[0],to:lien?(v.email||''):v.email,tok:r.token||'',...(lien?{lien:1}:{})};v.p.maj=new Date().toISOString();persistProspects();schedulePush();
+    v.p.contrat={at:new Date().toISOString(),by:(CFG.rep||'').split(' ')[0],to:lien?(v.email||''):v.email,tok:r.token||'',pack:v.pack,offre:v.offre,montant:v.montant,date:v.date,...(lien?{lien:1}:{})};v.p.maj=new Date().toISOString();persistProspects();schedulePush();
     document.getElementById('icPop')?.remove();showProspects(true);
     if(lien){toast('🔗 Lien du contrat prêt · à envoyer par SMS');contratSms(id);}else toast('✉️ Contrat envoyé à '+v.email+' · signature en ligne');
   }catch(e){console.warn('[contrat send]',e);toast('Envoi impossible · '+(e.message||'réessayez'));if(b){b.disabled=false;b.textContent=lbl;}}
@@ -5362,7 +5364,7 @@ function _b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g
 let _swReg=null;
 // ── Nouvelle version de l'app : vérifiée toutes les 5 min (empreinte ETag du serveur), bandeau « Mettre à jour »,
 // puis rechargement seul au prochain moment calme (retour sur l'app, ou 60 s sans geste), jamais pendant une saisie ni un appel en cours ──
-const APP_BUILD='2026-12-03 15:37'; // posé par stamp.sh à chaque publication, identique à version.json
+const APP_BUILD='2026-12-03 15:59'; // posé par stamp.sh à chaque publication, identique à version.json
 let _verNew=false,_verRemote='',_lastAct=Date.now();
 const _verLbl=b=>{const m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})$/);return m?(+m[3])+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+m[2]-1]+' · '+m[4]:String(b||'?');};
 // Version publiée : petit fichier lu sans cache (ne dépend plus de ce que l'app a vu au démarrage)
