@@ -58,11 +58,11 @@ export function weekendLeadMonday(entryIso: string, nowIso: string): string {
   return mon >= today ? mon : "";
 }
 // Répartition des nouveaux leads entre commerciaux : parts par studio.
-// Depuis le 25 nov. 2026 (Paul) : tous les nouveaux leads de La Garenne vont à Cedric, commercial en chef
-// (avant : Caroline 50, Clement 50). Les leads déjà attribués ne changent pas de main.
+// Depuis le 4 déc. 2026 (Paul) : La Garenne · Caroline 50 %, Cedric 25 %, Noa 25 %
+// (avant : Cedric 100 % depuis le 25 nov., Caroline et Clement 50/50 auparavant). Les leads déjà attribués ne changent pas de main.
 // Chaque nouveau lead jamais appelé et sans suivi va au commercial le plus « en retard » sur sa part,
 // compté sur les leads arrivés le même jour (Paris). Sans réglage pour un studio : pas d'attribution.
-export const DISPATCH: Record<string, Record<string, number>> = { lagarennecolombes: { Cedric: 100 } };
+export const DISPATCH: Record<string, Record<string, number>> = { lagarennecolombes: { Caroline: 50, Cedric: 25, Noa: 25 } };
 const parisDay = (iso: string) => { const p = parisDT(iso); return p ? p.d : ""; };
 export function pickOwner(list: any[], p: any, nowIso: string): string {
   const shares = DISPATCH[sk(p.studio)];

@@ -304,11 +304,27 @@ serve(async (req: Request) => {
         }
 
         // Appel sans résumé (non décroché, très court) : noté quand même, c'est un point de contact
-        applyRdv(match);
         match.appels = Array.isArray(match.appels) ? match.appels : [];
         const entryTs = String(d.start_date || evt.timestamp || now()).slice(0, 30);
         if ((callId && match.appels.some((a: any) => idEq(a?.id, callId)))
           || match.appels.some((a: any) => !String(a?.txt || "").startsWith("💬") && tsMin(a?.ts) === tsMin(entryTs))) return { res: { ok: true, dedup: true }, write: false };
+        // Appel déjà clôturé à la main par le commercial (la transcription arrive quelques minutes après) :
+        // sa suite fait foi, la transcription ne repose pas de rappel automatique
+        const callMs = Date.parse(/[zZ]|[+-]\d{2}:?\d{2}$/.test(entryTs) ? entryTs : entryTs + "Z");
+        const closedAfter = !!match.clos && !isNaN(callMs) && Date.parse(String(match.clos)) > callMs;
+        if (!closedAfter) applyRdv(match);
+        // Le même appel noté à la main à la clôture (« Appel manuel », sans texte) est remplacé par celui de la ligne
+        if (!isNaN(callMs)) {
+          const who = String(author || "").toLowerCase();
+          match.appels = match.appels.filter((a: any) => {
+            const t = String(a?.txt || "");
+            if (!t.startsWith("📞 Appel manuel") || t.includes("\n")) return true;
+            const am = Date.parse(String(a?.ts || ""));
+            if (isNaN(am) || am < callMs - 5 * 60000 || am > callMs + 45 * 60000) return true;
+            const by = ((t.match(/ par ([^·\n]+?)$/) || [])[1] || "").trim().toLowerCase();
+            return !!(who && by && by !== who && !who.startsWith(by));
+          });
+        }
         match.appels.push({ id: callId, ts: entryTs, rx: now(), txt: entryTxt(meta0, summary + extraInfo, transcript) });
         boostJournal(match, "appel", entryTs, callDetail(meta0)); // une ligne dans les notes Boost (jamais le résumé)
         if (match.appels.length > 20) match.appels = match.appels.slice(-20);

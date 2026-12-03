@@ -1252,11 +1252,21 @@ serve(async (req) => {
             ouverture: p.ouverture && typeof p.ouverture === "object" && p.ouverture.at
               ? { at: String(p.ouverture.at).slice(0, 30), by: String(p.ouverture.by || "").slice(0, 40), note: String(p.ouverture.note || "").slice(0, 300) }
               : undefined,
+            // Fiche transférée d'un commercial à un autre (départ, réorganisation) : message affiché au nouveau commercial
+            transf: p.transf && typeof p.transf === "object" && p.transf.at
+              ? { from: String(p.transf.from || "").slice(0, 40), to: String(p.transf.to || "").slice(0, 40), at: String(p.transf.at).slice(0, 30) }
+              : undefined,
             ts: String(p.ts || new Date().toISOString()),
             maj: String(p.maj || p.ts || new Date().toISOString()),
           };
           const i = list.findIndex((x) => x.id === clean.id);
           if (i >= 0 && !inMine(list[i])) continue;
+          // Copie d'avant le transfert (appareil pas encore resynchronisé) : le transfert est gardé
+          if (i >= 0 && list[i].transf && list[i].transf.at && (!clean.transf || String(clean.transf.at) < String(list[i].transf.at))) {
+            clean.transf = list[i].transf;
+            if (!clean.suivi || clean.suivi === list[i].transf.from) clean.suivi = list[i].suivi;
+            if (clean.rappelBy === list[i].transf.from) clean.rappelBy = list[i].suivi;
+          }
           ownStudio(clean, i >= 0 ? list[i] : null);
           if (i >= 0) {
             keepBoost(clean, list[i]);
