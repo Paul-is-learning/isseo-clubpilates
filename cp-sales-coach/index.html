@@ -872,11 +872,13 @@ a.menu-item{text-decoration:none;color:inherit}
 .cs-step{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-weight:800;font-size:13px;color:var(--cp-dark)}.cs-n{width:20px;height:20px;border-radius:50%;background:var(--cp-deep);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .cs-btns.row{flex-direction:row;margin-top:0}.cs-btns.row .cs-b{flex:1;text-align:center;padding:11px 6px;font-size:13px}.cs-b.vm:hover{background:#FFF6E5}
 .cs-chips{display:flex;flex-wrap:wrap;gap:6px}.cs-c{border:1.5px solid #dce1ea;background:#fff;border-radius:99px;padding:7px 11px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--cp-dark)}.cs-c.on{border-color:var(--cp-deep);background:var(--cp-deep);color:#fff}
-.prw .pr-card.pl.mj-now,.pr-card.mj-now{border-color:#E6B45C;animation:mjNow 2.2s ease-in-out infinite}
-.pr-card.mj-now::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,232,170,.6) 50%,transparent 58%) no-repeat;background-size:260% 100%;animation:mjShine 3.2s ease-in-out infinite}
-@keyframes mjNow{0%,100%{box-shadow:0 0 0 2px #E6B45C,0 0 14px 1px rgba(230,180,92,.35)}50%{box-shadow:0 0 0 3px #E6B45C,0 0 30px 7px rgba(230,180,92,.7)}}
-@keyframes mjShine{0%,55%{background-position:130% 0}100%{background-position:-60% 0}}
-@media (prefers-reduced-motion:reduce){.prw .pr-card.pl.mj-now,.pr-card.mj-now{animation:none;box-shadow:0 0 0 3px #E6B45C,0 0 22px 4px rgba(230,180,92,.5)}.pr-card.mj-now::after{display:none}}
+.prw .pr-card.pl.mj-now,.pr-card.mj-now{border-color:#E6B45C;box-shadow:0 0 0 2px #E6B45C,0 0 12px 1px rgba(230,180,92,.3)}
+.pr-card.mj-now::after{content:'';position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 30px 8px rgba(230,180,92,.75);opacity:.15;animation:mjNow 2.2s ease-in-out infinite;will-change:opacity}
+.mj-sh{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.mj-sh::before{content:'';position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(105deg,transparent,rgba(255,232,170,.6) 50%,transparent);transform:translateX(-120%);animation:mjShine 3.2s ease-in-out infinite;will-change:transform}
+@keyframes mjNow{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes mjShine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+@media (prefers-reduced-motion:reduce){.pr-card.mj-now::after{animation:none;opacity:.6}.mj-sh{display:none}}
 .pr-card.mj-done{opacity:.55;filter:grayscale(.85);background:#F6F7F9}.pr-card.mj-done:hover{opacity:.8}
 .pl-donebadge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#1F7A55;background:#EAF6F0;border:1px solid #BFE0CF;border-radius:99px;padding:6px 12px;white-space:normal}
 .pl-cbtn.mj-note{background:#223354;color:#fff;border-color:#223354;font-weight:800;padding:8px 14px;box-shadow:0 4px 12px -4px rgba(34,51,84,.45)}
@@ -5199,11 +5201,13 @@ const FRESH_H=72;
 function prFresh(p){if(!prOpen(p)||p.bmember||p.statut!=='rappeler'||p.bnok||prOuv(p))return false;const a=new Date(prArrival(p)).getTime();return !isNaN(a)&&Date.now()-a<FRESH_H*36e5;}
 function _lastCall(p){const c=(p.appels||[]).filter(a=>/^📞/.test(String(a.txt||''))).sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));return c[0]||null;}
 function _slot(ts){const h=new Date(ts).getHours();return isNaN(h)?'':h<12?'le matin':h<17?'l\'après-midi':'le soir';}
-function _relDay(ts){const m=_tsMs(ts),t=new Date(isNaN(m)?ts:m);if(isNaN(t))return '';const d0=new Date();d0.setHours(0,0,0,0);const d=Math.floor((t-d0)/864e5);const hm=t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});return (d===0?'aujourd\'hui':d===-1?'hier':t.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))+' '+hm;}
+let _RDF=null,_RDH=null;
+function _relDay(ts){const m=_tsMs(ts),t=new Date(isNaN(m)?ts:m);if(isNaN(t))return '';if(!_RDF){_RDF=new Intl.DateTimeFormat('fr-FR',{weekday:'short',day:'numeric',month:'short'});_RDH=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'});}const d0=new Date();d0.setHours(0,0,0,0);const d=Math.floor((t-d0)/864e5);const hm=_RDH.format(t);return (d===0?'aujourd\'hui':d===-1?'hier':_RDF.format(t))+' '+hm;}
 // Tous les essais ont eu lieu sur le même créneau : suggérer l'autre
 function _otherSlot(p){const sl=(p.appels||[]).filter(a=>/^📞/.test(String(a.txt||''))).map(a=>_slot(a.ts)).filter(Boolean);if(!sl.length||new Set(sl).size>1)return '';return sl[0]==='le matin'?'tenter en fin de journée':'tenter le matin';}
 // Rang (1 à 6) + raison en une ligne. p.rk : 'rdv' (convenu avec le prospect) ou 'retry' (sans réponse), posé par l'outil ; sinon déduit du dernier appel
-function prPrio(p){
+function prPrio(p){return _rm('prio',p,_prPrio);}
+function _prPrio(p){
   const c=prCalls(p),last=_lastCall(p),lastOk=!!(last&&_callOk(String(last.txt||'').split('\n')[0]));
   const by=String(p.rappelBy||''),human=(by&&by!=='Boost'&&by!=='auto')||(by==='Boost'&&!p.bauto);
   const who=by&&by!=='Boost'&&by!=='auto'?' · posé par '+by:by==='Boost'?' · posé dans Boost':by==='auto'?' · détecté dans l\'appel':'';
@@ -5257,12 +5261,13 @@ function prioListHTML(sorted,card){
 // « Tous » = toute la journée du studio, pour tout le monde (chacun peut intervenir sur le prospect d'un collègue) ; « En charge » isole un commercial
 // ── Clôture d'appel (Paul, 9 nov. 2026) : chaque appel du jour reçoit son résultat (fiche « clos » = horodatage de la dernière clôture validée) ──
 function _lastCallTs(p){let m='';(p.appels||[]).forEach(a=>{const l0=String(a.txt||'').split('\n')[0];if(/^📞/.test(l0)&&!/import historique/.test(l0)&&String(a.ts||'')>m)m=String(a.ts);});return m;}
-function _tsMs(ts){const x=tsParts(ts);return x?x.abs:NaN;}
+function _tsMs(ts){let s=String(ts||'');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))return NaN;if(!/[zZ]|[+\-]\d{2}:?\d{2}$/.test(s))s+='Z';return new Date(s).getTime();}
 function _isToday(ts){if(!ts)return false;const m=_tsMs(ts),d=new Date(isNaN(m)?ts:m);return !isNaN(d)&&_ldstr(d)===todayStr();}
 // Appel passé aujourd'hui (ligne ou manuel) dont le résultat n'a pas encore été validé
 const CLOS_FROM='2026-11-09T18:30:00.000Z'; // mise en ligne de la clôture : les appels antérieurs ont été traités avec l'ancien écran, jamais réclamés
 // Tolérance de 3 min : un appel reçu de la ligne (Allo, Aircall) horodaté juste après la clôture est le même appel (horloges différentes, clôture pendant la conversation)
-function prToClose(p){if(!prOpen(p)||p.bmember||prOuv(p))return false;const t=_lastCallTs(p);if(!_isToday(t))return false;const ti=new Date(_tsMs(t));if(isNaN(ti)||ti.toISOString()<CLOS_FROM)return false;if(!p.clos)return true;const c=Date.parse(p.clos);return !isNaN(c)&&ti.getTime()-c>3*60000;}
+function prToClose(p){return _rm('toclose',p,_prToClose);}
+function _prToClose(p){if(!prOpen(p)||p.bmember||prOuv(p))return false;const t=_lastCallTs(p);if(!_isToday(t))return false;const ti=new Date(_tsMs(t));if(isNaN(ti)||ti.toISOString()<CLOS_FROM)return false;if(!p.clos)return true;const c=Date.parse(p.clos);return !isNaN(c)&&ti.getTime()-c>3*60000;}
 // Résultat validé aujourd'hui, et rien de nouveau depuis
 function prDueAgain(p){if(!p.clos||!p.rappel||p.rappel!==todayStr()||!p.rappelH)return false;const r=rdvAt(p);return !!r&&r.getTime()>Date.parse(p.clos)&&Date.now()>=r.getTime()-10*60000;}
 function prDoneToday(p){return !!p.clos&&_isToday(p.clos)&&!prToClose(p)&&!prDueAgain(p);}
@@ -5273,7 +5278,8 @@ let _JUSTDONE={};try{const j=JSON.parse(localStorage.getItem('cpcoach_jd')||'{}'
 function _jdSave(){try{localStorage.setItem('cpcoach_jd',JSON.stringify({d:todayStr(),m:_JUSTDONE}));}catch(e){}}
 // Sans mémoire (autre appareil) : jamais appelée avant aujourd'hui = lead frais, sinon relance du jour
 function _doneGroup(p){if(_JUSTDONE[p.id]!==undefined)return _JUSTDONE[p.id];const t=todayStr();return (p.appels||[]).some(a=>{if(!/^📞/.test(String(a.txt||'')))return false;const x=tsParts(a.ts);return x&&x.day<t;})?3:2;}
-function mineGroup(p){
+function mineGroup(p){return _rm('grp',p,_mineGroup);}
+function _mineGroup(p){
   if(prDoneToday(p))return _doneGroup(p);
   if(prToClose(p))return 0;
   return mineGroupBase(p);
@@ -5297,7 +5303,8 @@ function _mineTie(a,b,g){
 const MG_RANK=[0,2,1,3,4,5]; // ordre d'affichage : à clôturer, leads frais (à rappeler dans les minutes), à l'heure, relances, Boost, fait
 function mineCmp(a,b){const ga=mineGroup(a),gb=mineGroup(b);return MG_RANK[ga]-MG_RANK[gb]||_mineTie(a,b,ga);}
 // Fiches de Ma journée : appels à clôturer, faits du jour, leads frais, tri du jour d'aujourd'hui
-function mineHas(p){if(prDoneToday(p))return true;if(prBooked(p)&&!prToClose(p))return false;if(prToClose(p)||prDoneToday(p))return true;const sg=prSeg(p);return sg==='new'||(sg==='rappels'&&_prioDay(p)===todayStr());}
+function mineHas(p){return _rm('mine',p,_mineHas);}
+function _mineHas(p){if(prDoneToday(p))return true;if(prBooked(p)&&!prToClose(p))return false;if(prToClose(p)||prDoneToday(p))return true;const sg=prSeg(p);return sg==='new'||(sg==='rappels'&&_prioDay(p)===todayStr());}
 function mineList(){return PSC().filter(p=>mineHas(p)&&(!prOwnF||(prCharge(p)||'·')===prOwnF));}
 function mineCount(){return mineList().filter(p=>!prDoneToday(p)).length;}
 function mineListHTML(sorted,card){
@@ -5439,7 +5446,7 @@ function _b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g
 let _swReg=null;
 // ── Nouvelle version de l'app : vérifiée toutes les 5 min (empreinte ETag du serveur), bandeau « Mettre à jour »,
 // puis rechargement seul au prochain moment calme (retour sur l'app, ou 60 s sans geste), jamais pendant une saisie ni un appel en cours ──
-const APP_BUILD='2026-12-04 00:57'; // posé par stamp.sh à chaque publication, identique à version.json
+const APP_BUILD='2026-12-04 01:09'; // posé par stamp.sh à chaque publication, identique à version.json
 let _verNew=false,_verRemote='',_lastAct=Date.now();
 const _verLbl=b=>{const m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})$/);return m?(+m[3])+' '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+m[2]-1]+' · '+m[4]:String(b||'?');};
 // Version publiée : petit fichier lu sans cache (ne dépend plus de ce que l'app a vu au démarrage)
@@ -5515,7 +5522,15 @@ function prAppetence(p){
   if(p.btemp)return {tier:p.btemp,score:0,why:['badge Boost'],manual:true};
   return prAppetenceAuto(p);
 }
+// Température calculée : gardée par fiche tant que ses appels et sa note n'ont pas changé (le calcul relit toutes les transcriptions)
+const _APC=new WeakMap();
 function prAppetenceAuto(p){
+  const A=p.appels||[];let L=0;for(let i=0;i<A.length;i++)L+=String(A[i].txt||'').length;
+  const sig=A.length+':'+L+':'+String(p.note||'').length,c=_APC.get(p);
+  if(c&&c.sig===sig)return c.v;
+  const v=_prAppetenceAuto(p);_APC.set(p,{sig,v});return v;
+}
+function _prAppetenceAuto(p){
   const entries=(p.appels||[]);
   // Messagerie ou appel < ~10 s : aucun échange réel → n'alimente pas l'appétence
   const isSubst=a=>{
@@ -5577,7 +5592,8 @@ function dayGoalHTML(){
 function telHref(t){let d=String(t||'').replace(/[^\d+]/g,'');if(d.startsWith('00'))d='+'+d.slice(2);else if(/^0\d{9}$/.test(d))d='+33'+d.slice(1);return 'tel:'+d;}
 // Appel « joint » : décroché ET au moins 20 s (un appel Allo de 0 min tombé sur messagerie est marqué « answered » mais personne n'a parlé)
 function _callOk(l0){if(!/answered|· décroché/.test(l0))return false;const d=/· \d+\s*(m(in)?|s)\b/.test(l0)?_apDurMin(l0):-1;return d<0||d>=20/60;}
-function prCalls(p){const c=(p.appels||[]).filter(a=>/^📞/.test(String(a.txt||'')));const ok=c.filter(a=>_callOk(String(a.txt||'').split('\n')[0])).length;return {n:c.length,ok};}
+function prCalls(p){return _rm('calls',p,_prCalls);}
+function _prCalls(p){let n=0,ok=0;const A=p.appels||[];for(let i=0;i<A.length;i++){const t=String(A[i].txt||'');if(t.charCodeAt(0)!==0xD83D||!t.startsWith('📞'))continue;n++;const j=t.indexOf('\n');if(_callOk(j<0?t:t.slice(0,j)))ok++;}return {n,ok};}
 // 🆕 Nouveaux : jamais appelés (aucun appel noté) · 🏗 À rappeler à l'ouverture : mis de côté
 // Déjà inscrit(e) : Intro Class à venir, liste d'attente, Pilates Mat découverte ou séance d'essai datée à venir.
 // Ces personnes sortent de toutes les listes d'appel (on ne rappelle pas quelqu'un qu'on a déjà booké) ; elles vivent dans
@@ -5589,7 +5605,8 @@ function prBooked(p){
   if(p.icWait||p.matInt)return true;
   return p.statut==='essai'&&!!p.rappel&&p.rappel>=t;
 }
-function prSeg(p){
+function prSeg(p){return _rm('seg',p,_prSeg);}
+function _prSeg(p){
   if(p.bmember||!prOpen(p))return '';
   if(prBooked(p))return '';
   if(prOuv(p)&&p.statut==='rappeler')return 'ouv';
@@ -6032,12 +6049,22 @@ function teamRoadmapHTML(){
       <div class="rm-l">${r.late.map(p=>it(p,'late')).join('')}${r.today.map(p=>it(p,'tod')).join('')}${nx.map(p=>it(p,'')).join('')}${r.next.length>nx.length?`<div class="rm-more">+ ${r.next.length-nx.length} à venir</div>`:''}${!r.late.length&&!r.today.length&&!r.next.length?'<div class="rm-more">Aucun rappel ni RDV programmé</div>':''}</div>
     </div>`;}).join('')}</div>`;
 }
-function showProspects(keepScroll){
+// Mémo de rendu : pendant la construction de l'écran, les calculs par fiche (essais, priorité, segment, Ma journée)
+// ne sont faits qu'une fois au lieu d'une dizaine. Vidé à la fin du rendu : hors rendu, tout est recalculé à chaque appel.
+let _RM=null,_prTickN=0;
+function _rm(k,p,fn){if(!_RM||!p)return fn(p);const m=_RM[k]||(_RM[k]=new Map());if(m.has(p))return m.get(p);const v=fn(p);m.set(p,v);return v;}
+function _rmRun(fn){if(_RM)return fn();_RM={};try{return fn();}finally{_RM=null;}}
+function showProspects(keepScroll){return _rmRun(()=>_showProspects(keepScroll));}
+function _showProspects(keepScroll){
   const _ae=document.activeElement,_srch=_ae&&_ae.id==='prSearchIn'?[_ae.selectionStart,_ae.selectionEnd]:null;
   _vReg('prospects');
   clearInterval(_prTick);
-  // Toutes les 15 s, app visible, hors saisie : les fiches de l'équipe (appels en cours, notes, étapes) arrivent sans recharger
-  _prTick=setInterval(()=>{if(!document.querySelector('.pr-search')){clearInterval(_prTick);return;}if(document.visibilityState!=='visible'||_typing())return;if(COACH_CODE&&!_hasPend()&&!_pushBusy)syncPull(true);else showProspects(true);},15000);
+  // Les fiches de l'équipe (appels en cours, notes, étapes) arrivent par le signal « rev » (15 s), qui ne relit la liste que si elle a changé.
+  // Ici, plus de relecture complète toutes les 15 s (plusieurs Mo à chaque fois, l'écran se figeait) : l'affichage est rafraîchi
+  // toutes les 15 s seulement pendant un appel en cours (durée affichée), sinon chaque minute ; relecture de sécurité toutes les 5 min.
+  _prTick=setInterval(()=>{if(!document.querySelector('.pr-search')){clearInterval(_prTick);return;}if(document.visibilityState!=='visible'||_typing())return;_prTickN++;
+    if(_prTickN%20===0&&COACH_CODE&&!_hasPend()&&!_pushBusy){syncPull(true);return;}
+    if(_prTickN%4===0||PSC().some(prOnCall))showProspects(true);},15000);
   const scrollY=keepScroll?$('#screen').scrollTop:0;
   const today=todayStr();
   const due=p=>p.rappel&&p.rappel<=today&&(p.statut==='rappeler'||p.statut==='essai');
@@ -6131,7 +6158,7 @@ function showProspects(keepScroll){
     const mj=prSort==='mine'&&!srch&&!clientView,mjDone=mj&&prDoneToday(p),mjNow=mj&&!mjDone&&p.id===_MJNOW;
     const nextCol=mjDone?`<span class="pl-donebadge">${ici('check',12)} Appel noté · ${esc(doneSuite(p))}</span>`
       :mj&&!prOuv(p)?`${when}<button class="pl-cbtn mj-note" onclick="event.stopPropagation();contactSheet('${p.id}','${_noteMode(p)}')" title="Résultat, suite, note · la fiche se grise et vous passez à la suivante">${ici('clipboard',13)} Noter l'appel${prCalls(p).n&&!prToClose(p)?' · '+prCalls(p).n+' essai'+(prCalls(p).n>1?'s':''):''}</button>`:'';
-    return `<div class="pr-card pl${mjDone?' mj-done':''}${mjNow?' mj-now':''}${isDue?' due':''}${hot?' rdv-hot':''}${open?' open':''}${oc?' oncall':''}" style="--stc:${pi.c}">
+    return `<div class="pr-card pl${mjDone?' mj-done':''}${mjNow?' mj-now':''}${isDue?' due':''}${hot?' rdv-hot':''}${open?' open':''}${oc?' oncall':''}" style="--stc:${pi.c}">${mjNow?'<span class="mj-sh"></span>':''}
       <div class="pl-line" onclick="togglePr('${p.id}')">
         <div class="pl-ava" style="background:color-mix(in srgb,${pi.c} 14%,#fff);color:${pi.c}">${esc(prInitials(p.nom))}</div>
         <div class="pl-who"><b>${esc(p.nom)}</b><span>${ownPill(p)}${prTransf(p)?` <span class="pl-trb" title="Fiche reprise de ${esc(prTransf(p).from)} · relire l'historique avant d'appeler">👋 reprise de ${esc(prTransf(p).from)}</span>`:""}${sub?" "+sub:""}</span></div>
@@ -7156,14 +7183,26 @@ async function showPerfPast(keep){_vReg('perf');
 // Horodatages Allo = UTC, avec ou sans « Z » (vérifié sur données réelles :
 // les appels reçus en direct arrivent 0-2 min après la fin quand on lit leur
 // heure en UTC). Affichage en heure de Paris, quel que soit l'appareil.
+// Un seul formateur de dates pour toute l'app et un résultat gardé par horodatage : en créer un à chaque appel
+// coûtait plus d'une seconde par affichage de la liste (des milliers d'appels par rendu).
+let _TSF=null;const _TSC=new Map();
 function tsParts(ts){
-  let s=String(ts||'');
-  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))return null;
-  if(!/[zZ]|[+\-]\d{2}:?\d{2}$/.test(s))s+='Z';
-  const d=new Date(s);if(isNaN(d.getTime()))return null;
-  const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(x=>p[x.type]=x.value);
-  const hh=p.hour==='24'?'00':p.hour;
-  return {date:(+p.day)+' '+['','janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+p.month]+' '+p.year,h:hh+':'+p.minute,day:p.year+'-'+p.month+'-'+p.day,abs:d.getTime()};
+  const k=String(ts||'');let r=_TSC.get(k);if(r!==undefined)return r;
+  let s=k;
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))r=null;
+  else{
+    if(!/[zZ]|[+\-]\d{2}:?\d{2}$/.test(s))s+='Z';
+    const d=new Date(s);
+    if(isNaN(d.getTime()))r=null;
+    else{
+      if(!_TSF)_TSF=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+      const p={};_TSF.formatToParts(d).forEach(x=>p[x.type]=x.value);
+      const hh=p.hour==='24'?'00':p.hour;
+      r={date:(+p.day)+' '+['','janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][+p.month]+' '+p.year,h:hh+':'+p.minute,day:p.year+'-'+p.month+'-'+p.day,abs:d.getTime()};
+    }
+  }
+  if(_TSC.size>40000)_TSC.clear();
+  _TSC.set(k,r);return r;
 }
 function showAppels(id,only){
   const p=PROSPECTS.find(x=>x.id===id);if(!p)return;
